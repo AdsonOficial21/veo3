@@ -299,7 +299,7 @@
 <main>
 
   <section id="formulario">
-    <h1>Crie seu vídeo em 4. passos</h1>
+    <h1>Crie seu vídeo em 4 passos</h1>
     <p class="sub">Escolha o modelo, a qualidade e o formato, descreva a cena e receba o arquivo pronto aqui.</p>
 
     <div class="grade">
@@ -643,7 +643,8 @@
           link.href = blobUrl;
           link.download = "video" + (ehGif ? ".gif" : ".mp4");
         } catch (e) {
-          $("textoEspera").textContent = "O vídeo ficou pronto, mas não consegui carregá-lo. Tentando de novo...";
+          console.error("Erro ao carregar o vídeo:", e);
+          $("textoEspera").textContent = "O vídeo ficou pronto, mas não consegui carregá-lo (" + (e && e.message ? e.message : e) + "). Tentando de novo...";
           timer = setInterval(consultar, 3000);
           return;
         }
