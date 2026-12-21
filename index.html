@@ -424,6 +424,20 @@
   let qualidadeEscolhida = "360p";
   let duracaoEscolhida = 6;
 
+  // ===== CONFIGURAÇÃO =====
+  // TUNEL: endereço do túnel que aponta para o seu computador (sem barra no final).
+  // CHAVE: a mesma CHAVE_DO_SITE do config.py.
+  // Se estiver abrindo no seu computador (localhost), usa o servidor local.
+  // Se estiver no GitHub Pages, usa o túnel.
+  const TUNEL = "https://tent-spreading-commissions-text.trycloudflare.com";
+  const API = location.hostname === "localhost" ? "" : TUNEL;
+  const CHAVE = "02071999";
+
+  function apiFetch(caminho, opcoes = {}) {
+    opcoes.headers = { ...(opcoes.headers || {}), "X-Chave": CHAVE };
+    return fetch(API + caminho, opcoes);
+  }
+
   function mostrar(nome) {
     for (const t of TELAS) $(t).hidden = t !== nome;
     if (nome === "espera") iniciarCronometro(); else pararCronometro();
@@ -531,9 +545,9 @@
   async function carregarListas() {
     try {
       const [rq, rm, ro] = await Promise.all([
-        fetch("/api/qualidades", { cache: "no-store" }),
-        fetch("/api/modelos", { cache: "no-store" }),
-        fetch("/api/orientacoes", { cache: "no-store" }),
+        apiFetch("/api/qualidades", { cache: "no-store" }),
+        apiFetch("/api/modelos", { cache: "no-store" }),
+        apiFetch("/api/orientacoes", { cache: "no-store" }),
       ]);
       const q = await rq.json();
       const m = await rm.json();
@@ -575,7 +589,7 @@
     }
     $("enviar").disabled = true;
     try {
-      const resp = await fetch("/api/pedidos", {
+      const resp = await apiFetch("/api/pedidos", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ prompt, qualidade: qualidadeEscolhida, modelo: modeloEscolhido, orientacao: orientacaoEscolhida, duracao: duracaoEscolhida, imagens: imagensReferencia }),
@@ -601,7 +615,7 @@
   async function consultar() {
     try {
       const id = pedidoId;
-      const resp = await fetch("/api/pedidos/" + id);
+      const resp = await apiFetch("/api/pedidos/" + id);
       if (id !== pedidoId) return;
       if (resp.status === 404) { reiniciar(); return; }
       const d = await resp.json();
@@ -613,9 +627,9 @@
         const ehGif = d.tipo === "gif";
         $("player").hidden = ehGif;
         $("playerGif").hidden = !ehGif;
-        if (ehGif) { $("player").removeAttribute("src"); $("playerGif").src = "/video/" + pedidoId; }
-        else { $("playerGif").removeAttribute("src"); $("player").src = "/video/" + pedidoId; }
-        $("baixar").href = "/baixar/" + pedidoId;
+        if (ehGif) { $("player").removeAttribute("src"); $("playerGif").src = API + "/video/" + pedidoId + "?k=" + encodeURIComponent(CHAVE); }
+        else { $("playerGif").removeAttribute("src"); $("player").src = API + "/video/" + pedidoId + "?k=" + encodeURIComponent(CHAVE); }
+        $("baixar").href = API + "/baixar/" + pedidoId + "?k=" + encodeURIComponent(CHAVE);
         mostrar("pronto");
       } else if (d.status === "erro") {
         // Deu erro: volta para a tela inicial e mostra o motivo.
@@ -727,7 +741,7 @@
   $("novo2").addEventListener("click", reiniciar);
   $("voltar").addEventListener("click", () => {
     // Cancela o pedido se ele ainda estiver na fila, e volta para o início.
-    if (pedidoId) fetch("/api/pedidos/" + pedidoId, { method: "DELETE" }).catch(() => {});
+    if (pedidoId) apiFetch("/api/pedidos/" + pedidoId, { method: "DELETE" }).catch(() => {});
     reiniciar();
   });
 
