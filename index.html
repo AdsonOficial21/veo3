@@ -437,7 +437,7 @@
   let falhasSeguidas = 0;
 
   function apiFetch(caminho, opcoes = {}) {
-    opcoes.headers = { ...(opcoes.headers || {}), "X-Chave": CHAVE };
+    opcoes.headers = { ...(opcoes.headers || {}), "X-Chave": CHAVE, "ngrok-skip-browser-warning": "1" };
     return fetch(API + caminho, opcoes);
   }
 
