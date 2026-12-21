@@ -299,7 +299,7 @@
 <main>
 
   <section id="formulario">
-    <h1>Crie seu vídeo em 4 passos</h1>
+    <h1>Crie seu vídeo em 4-passos</h1>
     <p class="sub">Escolha o modelo, a qualidade e o formato, descreva a cena e receba o arquivo pronto aqui.</p>
 
     <div class="grade">
@@ -434,6 +434,7 @@
   const CHAVE = "02071999";
 
   let blobUrl = null;
+  let falhasSeguidas = 0;
 
   function apiFetch(caminho, opcoes = {}) {
     opcoes.headers = { ...(opcoes.headers || {}), "X-Chave": CHAVE };
@@ -620,8 +621,10 @@
       const resp = await apiFetch("/api/pedidos/" + id);
       if (id !== pedidoId) return;
       if (resp.status === 404) { reiniciar(); return; }
+      if (!resp.ok) throw new Error("O servidor respondeu " + resp.status);
       const d = await resp.json();
       if (id !== pedidoId) return;
+      falhasSeguidas = 0;
       marcarEtapas(d.status);
 
       if (d.status === "pronto") {
@@ -661,7 +664,12 @@
           "Isso costuma levar alguns minutos. Não feche esta página.";
       }
     } catch (e) {
-      /* falha de rede: tenta de novo no próximo ciclo */
+      // Falha de rede: tenta de novo no próximo ciclo e, se persistir, avisa na tela.
+      console.error("Erro ao consultar o pedido:", e);
+      falhasSeguidas++;
+      if (falhasSeguidas >= 3) {
+        $("textoEspera").textContent = "Sem resposta do servidor (" + (e && e.message ? e.message : e) + "). Tentando de novo...";
+      }
     }
   }
 
