@@ -534,7 +534,7 @@
 </head>
 <body>
 
-<div id="telaLogin" class="login" role="dialog" aria-modal="true" aria-labelledby="tituloLogin" hidden>
+<div id="telaLogin" class="login" role="dialog" aria-modal="true" aria-labelledby="tituloLogin">
   <div class="login-caixa">
   <div class="login-vitrine">
     <img class="arte" src="https://i.imgur.com/cxsf9H3.png" alt="VEO 3, gerador de vídeos com IA. Transforme suas ideias em vídeos incríveis."
@@ -566,6 +566,7 @@
       </div>
     </div>
     <button type="submit" class="entrar"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M4 12h11M11 8l4 4-4 4"/></svg>Entrar</button>
+    <p class="mensagem-erro" id="erroLogin" role="alert"></p>
   </form>
   </div>
 </div>
@@ -728,7 +729,10 @@
   let blobUrl = null;
   let falhasSeguidas = 0;
 
-  function apiFetch(caminho, opcoes = {}) {
+  // ===== Conta (Firebase) =====
+  let auth = null, usuario = null, saldo = 0;
+  async function apiFetch(caminho, opcoes = {}) {
+    if (usuario) opcoes.headers = { ...(opcoes.headers || {}), "Authorization": "Bearer " + await usuario.getIdToken() };
     opcoes.headers = { ...(opcoes.headers || {}), "X-Chave": CHAVE, "ngrok-skip-browser-warning": "1" };
     return fetch(API + caminho, opcoes);
   }
@@ -935,6 +939,12 @@
       $("prompt").focus();
       return;
     }
+    if (!usuario) { mostrarLogin(true); return; }
+    const custo = parseInt($("custoCreditos").textContent, 10) || 0;
+    if (saldo < custo) {
+      $("erroForm").textContent = "Saldo insuficiente: este vídeo usa " + custo + " créditos.";
+      return;
+    }
     fecharConfig();
     $("enviar").disabled = true;
     try {
@@ -949,6 +959,8 @@
       imagensReferencia = [];
       desenharMiniaturas();
       guardar(pedidoId);
+      try { localStorage.setItem("pedidoDono", usuario.uid); } catch (e) { /* segue sem */ }
+      atualizarSaldo();
       inicioEspera = Date.now();
       $("eco").textContent = "“" + prompt + "”";
       marcarEtapas("na_fila");
@@ -982,6 +994,7 @@
           const r = await apiFetch("/video/" + id, { cache: "no-store" });
           if (!r.ok) throw new Error("HTTP " + r.status);
           const blob = await r.blob();
+          if (id !== pedidoId) return;
           if (blobUrl) URL.revokeObjectURL(blobUrl);
           blobUrl = URL.createObjectURL(blob);
           $("player").hidden = ehGif;
@@ -998,9 +1011,11 @@
           return;
         }
         mostrar("pronto");
+        atualizarSaldo();
       } else if (d.status === "erro") {
         // Deu erro: volta para a tela inicial e mostra o motivo.
         reiniciar();
+        atualizarSaldo();
         $("erroForm").textContent = d.erro || "Não foi possível gerar o vídeo agora.";
       } else if (d.status === "na_fila" && d.posicao > 1) {
         $("textoEspera").textContent =
@@ -1127,7 +1142,7 @@
   $("novo2").addEventListener("click", reiniciar);
   $("voltar").addEventListener("click", () => {
     // Cancela o pedido se ele ainda estiver na fila, e volta para o início.
-    if (pedidoId) apiFetch("/api/pedidos/" + pedidoId, { method: "DELETE" }).catch(() => {});
+    if (pedidoId) apiFetch("/api/pedidos/" + pedidoId, { method: "DELETE" }).then(atualizarSaldo).catch(() => {});
     reiniciar();
   });
 
@@ -1168,31 +1183,82 @@
   })();
   desenharTudo();
   carregarListas();
-  const anterior = lembrado();
-  if (anterior) {
-    pedidoId = anterior;
-    mostrar("espera");
-    acompanhar();
+
+  // ===== Créditos, login e sair =====
+  function mostrarSaldo(creditos) {
+    saldo = Number(creditos) || 0;
+    $("saldoCreditos").textContent = saldo;
+  }
+  async function atualizarSaldo() {
+    const u = usuario;
+    if (!u) return mostrarSaldo(0);
+    try {
+      const r = await apiFetch("/api/eu", { cache: "no-store" });
+      const d = await r.json();
+      if (u !== usuario) return;
+      if (r.status === 401 || r.status === 403) {
+        $("erroLogin").textContent = d.detail || "Conta sem acesso.";
+        await sair();
+      } else if (r.ok) {
+        mostrarSaldo(d.creditos);
+      }
+    } catch (e) {
+      if (u === usuario) $("erroForm").textContent = "Não consegui falar com o servidor para ver seu saldo.";
+    }
+  }
+  function sair() { return fb.signOut(auth); }
+
+  let fb = null;
+  async function iniciarLogin() {
+    const base = "https://www.gstatic.com/firebasejs/10.12.2/";
+    const [app, a] = await Promise.all([import(base + "firebase-app.js"), import(base + "firebase-auth.js")]);
+    fb = a;
+    auth = a.initializeAuth(app.initializeApp({
+      apiKey: "AIzaSyD1YbgeaXv3SNp6-Vj7rZY-0rl96MZK2rY",
+      authDomain: "veo-3-47e37.firebaseapp.com",
+      projectId: "veo-3-47e37",
+      appId: "1:928575054845:web:000fd6615a75df19b76f94",
+    }), { persistence: a.browserSessionPersistence }); // fechou a aba, pede login de novo
+    a.onAuthStateChanged(auth, async (u) => {
+      usuario = u;
+      mostrarSaldo(0);
+      $("erroForm").textContent = "";
+      if (!u) {
+        clearInterval(timer);
+        pedidoId = null;
+        inicioEspera = null;
+        imagensReferencia = [];
+        desenharMiniaturas();
+        $("prompt").value = "";
+        $("contagem").textContent = "0";
+        $("player").removeAttribute("src");
+        $("playerGif").removeAttribute("src");
+        mostrar("formulario");
+        mostrarLogin(true);
+        return;
+      }
+      $("erroLogin").textContent = "";
+      mostrarLogin(false);
+      await atualizarSaldo();
+      let dono = null;
+      try { dono = localStorage.getItem("pedidoDono"); } catch (e) { /* segue sem */ }
+      if (usuario === u && lembrado() && dono === u.uid) {
+        pedidoId = lembrado();
+        mostrar("espera");
+        acompanhar();
+      }
+    });
   }
 
-  // ===== Créditos e sair (só a estrutura; ligar ao banco de dados depois) =====
-  function mostrarSaldo(creditos) {
-    document.getElementById("saldoCreditos").textContent = creditos;
-  }
   // Mostra ou esconde a tela de login e trava o resto da página.
   function mostrarLogin(mostrar) {
     const tela = document.getElementById("telaLogin");
     tela.hidden = !mostrar;
     for (const el of document.body.children) if (el !== tela) el.inert = mostrar;
-    try {
-      if (mostrar) localStorage.setItem("saiu", "1");
-      else localStorage.removeItem("saiu");
-    } catch (e) { /* sem armazenamento */ }
     if (mostrar) document.getElementById("loginEmail").focus();
   }
   document.getElementById("botaoSair").addEventListener("click", () => {
-    // TODO: encerrar a sessão no servidor
-    mostrarLogin(true);
+    if (auth) sair();
   });
   function mostrarSenha(ver) {
     document.getElementById("loginSenha").type = ver ? "text" : "password";
@@ -1204,14 +1270,29 @@
   document.getElementById("verSenha").addEventListener("click", () => {
     mostrarSenha(document.getElementById("loginSenha").type === "password");
   });
-  document.getElementById("formLogin").addEventListener("submit", (ev) => {
+  document.getElementById("formLogin").addEventListener("submit", async (ev) => {
     ev.preventDefault();
-    // TODO: conferir e-mail e senha no servidor. Por enquanto qualquer um entra.
-    ev.target.reset();
-    mostrarSenha(false);
-    mostrarLogin(false);
+    const erro = $("erroLogin");
+    erro.textContent = "";
+    if (!auth) { erro.textContent = "Ainda carregando. Se continuar, atualize a página."; return; }
+    const botao = ev.target.querySelector(".entrar");
+    botao.disabled = true;
+    try {
+      await fb.signInWithEmailAndPassword(auth, $("loginEmail").value.trim(), $("loginSenha").value);
+      ev.target.reset();
+      mostrarSenha(false);
+    } catch (e) {
+      erro.textContent = e.code === "auth/user-disabled" ? "Esta conta está bloqueada."
+        : e.code === "auth/network-request-failed" ? "Sem internet. Tente de novo."
+        : e.code === "auth/too-many-requests" ? "Muitas tentativas. Espere um pouco."
+        : "E-mail ou senha errados.";
+    } finally {
+      botao.disabled = false;
+    }
   });
-  try { if (localStorage.getItem("saiu")) mostrarLogin(true); } catch (e) { /* segue sem */ }
+  mostrarLogin(true);
+  setInterval(atualizarSaldo, 15000);
+  iniciarLogin().catch(() => { $("erroLogin").textContent = "Não foi possível carregar o login. Atualize a página."; });
 
   // Ajusta o quadro do login à proporção da imagem, para nada ser cortado.
   (function () {
