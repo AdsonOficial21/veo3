@@ -299,7 +299,7 @@
 <main>
 
   <section id="formulario">
-    <h1>Crie seu vídeo em 4 passos</h1>
+    <h1>Crie seu vídeo em 4. passos</h1>
     <p class="sub">Escolha o modelo, a qualidade e o formato, descreva a cena e receba o arquivo pronto aqui.</p>
 
     <div class="grade">
@@ -432,6 +432,8 @@
   const TUNEL = "https://paramedic-program-quartered.ngrok-free.dev";
   const API = location.hostname === "localhost" ? "" : TUNEL;
   const CHAVE = "02071999";
+
+  let blobUrl = null;
 
   function apiFetch(caminho, opcoes = {}) {
     opcoes.headers = { ...(opcoes.headers || {}), "X-Chave": CHAVE };
@@ -625,11 +627,26 @@
       if (d.status === "pronto") {
         clearInterval(timer);
         const ehGif = d.tipo === "gif";
-        $("player").hidden = ehGif;
-        $("playerGif").hidden = !ehGif;
-        if (ehGif) { $("player").removeAttribute("src"); $("playerGif").src = API + "/video/" + pedidoId + "?k=" + encodeURIComponent(CHAVE); }
-        else { $("playerGif").removeAttribute("src"); $("player").src = API + "/video/" + pedidoId + "?k=" + encodeURIComponent(CHAVE); }
-        $("baixar").href = API + "/baixar/" + pedidoId + "?k=" + encodeURIComponent(CHAVE);
+        try {
+          // Baixa o arquivo pelo fetch (com a chave) e mostra a partir da memória.
+          // Tag <video>/<a> direto no túnel receberia a página de aviso do ngrok.
+          const r = await apiFetch("/video/" + id, { cache: "no-store" });
+          if (!r.ok) throw new Error("HTTP " + r.status);
+          const blob = await r.blob();
+          if (blobUrl) URL.revokeObjectURL(blobUrl);
+          blobUrl = URL.createObjectURL(blob);
+          $("player").hidden = ehGif;
+          $("playerGif").hidden = !ehGif;
+          if (ehGif) { $("player").removeAttribute("src"); $("playerGif").src = blobUrl; }
+          else { $("playerGif").removeAttribute("src"); $("player").src = blobUrl; }
+          const link = $("baixar");
+          link.href = blobUrl;
+          link.download = "video" + (ehGif ? ".gif" : ".mp4");
+        } catch (e) {
+          $("textoEspera").textContent = "O vídeo ficou pronto, mas não consegui carregá-lo. Tentando de novo...";
+          timer = setInterval(consultar, 3000);
+          return;
+        }
         mostrar("pronto");
       } else if (d.status === "erro") {
         // Deu erro: volta para a tela inicial e mostra o motivo.
