@@ -586,6 +586,8 @@
   }
   .vazio:not(.tem-videos)>#meus{display:none}
   #meus[data-filtro="erro"] .item:not(.erro){display:none}
+  .lateral i{display:grid;place-items:center}
+  .recolhido .recolher svg{transform:scaleX(-1)}
 </style>
 </head>
 <body>
@@ -1302,12 +1304,11 @@
   // ===== Menu lateral =====
   $("formulario").insertAdjacentHTML("afterbegin",
     '<nav class="lateral" aria-label="Menu">' +
-    '<button type="button" data-acao="novo"><i>＋</i><span>Novo vídeo</span></button><hr>' +
-    '<button type="button" data-filtro="" class="ativo"><i>▦</i><span>Biblioteca</span></button>' +
-    '<button type="button" data-filtro="pronto"><i>✓</i><span>Prontos</span></button>' +
-    '<button type="button" data-filtro="andamento"><i>◔</i><span>Em andamento</span></button>' +
-    '<button type="button" data-filtro="erro"><i>!</i><span>Não deram certo</span></button>' +
-    '<button type="button" class="recolher" data-acao="recolher" title="Abrir ou fechar o menu"><i>◧</i><span>Fechar</span></button></nav>');
+    '<button type="button" data-filtro="" class="ativo"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></i><span>Biblioteca</span></button>' +
+    '<button type="button" data-filtro="pronto"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16.5 9.5"/></svg></i><span>Prontos</span></button>' +
+    '<button type="button" data-filtro="andamento"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></i><span>Em andamento</span></button>' +
+    '<button type="button" data-filtro="erro"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></i><span>Não deram certo</span></button>' +
+    '<button type="button" class="recolher" data-acao="recolher" title="Abrir ou fechar o menu"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18M16 9l-3 3 3 3"/></svg></i><span>Fechar</span></button></nav>');
   document.querySelector(".lateral").addEventListener("click", (e) => {
     const b = e.target.closest("button");
     if (!b) return;
