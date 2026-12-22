@@ -584,6 +584,8 @@
     .recolhido .lateral span{display:inline}
     #meus{grid-template-columns:repeat(2,1fr)}
   }
+  .vazio:not(.tem-videos)>#meus{display:none}
+  #meus[data-filtro="erro"] .item:not(.erro){display:none}
 </style>
 </head>
 <body>
@@ -664,6 +666,9 @@
       <button type="button" class="ideia" data-texto="Um gato rosa sentado em um sofá, luz de fim de tarde">Gato rosa no sofá</button>
       <button type="button" class="ideia" data-texto="Ondas do mar quebrando em uma praia deserta ao amanhecer, câmera lenta">Praia ao amanhecer</button>
       <button type="button" class="ideia" data-texto="Uma cidade futurista à noite com carros voadores e luzes de neon">Cidade futurista</button>
+      <button type="button" class="ideia" data-texto="Um cachorro surfando em uma onda gigante, câmera lenta, dia ensolarado">Cachorro surfista</button>
+      <button type="button" class="ideia" data-texto="Uma mulher sorrindo apresentando um produto em um estúdio claro, falando para a câmera">Apresentar produto</button>
+      <button type="button" class="ideia" data-texto="Um astronauta caminhando em um planeta com duas luas, estilo cinematográfico">Astronauta</button>
     </div>
   </div>
 
@@ -1265,7 +1270,7 @@
       if (meus.some((p) => p.status === "pronto" && antes[p.id] && antes[p.id] !== "pronto")) avisar();
       antes = Object.fromEntries(meus.map((p) => [p.id, p.status]));
       $("meus").textContent = "";
-      vazio.classList.toggle("tem-videos", meus.length > 0);
+      vazio.classList.toggle("tem-videos", !!$("meus").dataset.filtro);
       for (const p of meus) {
         const item = document.createElement("div"); item.className = "item " + p.status;
         const capa = document.createElement("div"); capa.className = "capa";
@@ -1301,15 +1306,18 @@
     '<button type="button" data-filtro="" class="ativo"><i>▦</i><span>Biblioteca</span></button>' +
     '<button type="button" data-filtro="pronto"><i>✓</i><span>Prontos</span></button>' +
     '<button type="button" data-filtro="andamento"><i>◔</i><span>Em andamento</span></button>' +
+    '<button type="button" data-filtro="erro"><i>!</i><span>Não deram certo</span></button>' +
     '<button type="button" class="recolher" data-acao="recolher" title="Abrir ou fechar o menu"><i>◧</i><span>Fechar</span></button></nav>');
   document.querySelector(".lateral").addEventListener("click", (e) => {
     const b = e.target.closest("button");
     if (!b) return;
-    if (b.dataset.acao === "novo") $("prompt").focus();
+    if (b.dataset.acao === "novo") { document.querySelector('.lateral [data-filtro=""]').click(); $("prompt").focus(); }
     else if (b.dataset.acao === "recolher") $("formulario").classList.toggle("recolhido");
     else {
       $("meus").dataset.filtro = b.dataset.filtro;
       for (const x of document.querySelectorAll(".lateral [data-filtro]")) x.classList.toggle("ativo", x === b);
+      vazio.classList.toggle("tem-videos", !!b.dataset.filtro);
+      document.querySelector(".galeria-titulo strong").textContent = b.querySelector("span").textContent;
     }
   });
 
