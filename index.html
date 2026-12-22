@@ -623,6 +623,9 @@
   #janela .linha{display:flex;gap:8px;flex-wrap:wrap}
   #janela button{padding:10px 16px;border:1px solid var(--borda);border-radius:12px;background:var(--fundo2);color:var(--texto);font:inherit;font-weight:600;cursor:pointer}
   #janela .principal{background:var(--destaque);border-color:var(--destaque);color:#fff}
+  .item .acoes button{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;border:0;background:rgba(255,255,255,.94);color:#1b1e2b;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+  .item .acoes button:hover{background:#4a5fe0;color:#fff}
+  .acoes svg{width:18px;height:18px}
 </style>
 </head>
 <body>
@@ -1455,7 +1458,10 @@
           novo.append(capa, t, document.createElement("small"));
           if (p.status === "pronto") {
             const acoes = document.createElement("div"); acoes.className = "acoes";
-            acoes.append(botao("⤓", "Baixar", () => salvar(p.id)), botao("↻", "Usar prompt de novo", () => usar(p.prompt)));
+            acoes.append(botao("", "Baixar", () => salvar(p.id)), botao("", "Usar prompt de novo", () => usar(p.prompt)));
+            const icone = (d) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+            acoes.children[0].innerHTML = icone('<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>');
+            acoes.children[1].innerHTML = icone('<path d="M17 3l4 4-4 4M3 11v-1a3 3 0 0 1 3-3h15M7 21l-4-4 4-4M21 13v1a3 3 0 0 1-3 3H3"/>');
             capa.append(acoes); capa.tabIndex = 0; capa.setAttribute("role", "button"); capa.setAttribute("aria-label", "Ver vídeo: " + p.prompt);
             capa.onclick = () => verVideo(p);
             capa.onkeydown = (e) => { if (e.target === capa && e.key === "Enter") verVideo(p); };
