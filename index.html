@@ -586,6 +586,9 @@
   }
   .vazio:not(.tem-videos)>#meus{display:none}
   #meus[data-filtro="erro"] .item:not(.erro){display:none}
+  .capa.com-foto{background-size:cover;background-position:center;height:150px;cursor:pointer}
+  .item.pronto .capa{height:150px}
+  .capa.com-foto::before{background:rgba(0,0,0,.45)}
   .lateral i{display:grid;place-items:center}
   .recolhido .recolher svg{transform:scaleX(-1)}
 </style>
@@ -1261,6 +1264,51 @@
     $("eco").textContent = "“" + p.prompt + "”";
     marcarEtapas(p.status); mostrar("espera"); acompanhar();
   }
+  // ===== Prévia dos vídeos: uma imagem de cada, baixada só quando o cartão aparece =====
+  const capas = {};
+  let filaDeCapas = Promise.resolve();
+  function pintar(el, url) { el.style.backgroundImage = 'url("' + url + '")'; el.classList.add("com-foto"); }
+  async function gerarCapa(id) {
+    const r = await apiFetch("/video/" + id);
+    if (!r.ok) return null;
+    const blob = await r.blob(), url = URL.createObjectURL(blob);
+    try {
+      const gif = blob.type === "image/gif";
+      const m = document.createElement(gif ? "img" : "video");
+      await new Promise((ok, falhou) => {
+        setTimeout(falhou, 15000); m.onerror = falhou;
+        if (gif) m.onload = ok;
+        else { m.muted = true; m.playsInline = true; m.preload = "auto"; m.onloadeddata = () => { m.currentTime = 0.5; }; m.onseeked = ok; }
+        m.src = url;
+      });
+      const c = document.createElement("canvas");
+      c.width = 360; c.height = Math.round(360 * (m.videoHeight || m.naturalHeight) / (m.videoWidth || m.naturalWidth));
+      c.getContext("2d").drawImage(m, 0, 0, c.width, c.height);
+      return c.toDataURL("image/jpeg", 0.7);
+    } finally { URL.revokeObjectURL(url); }
+  }
+  const olheiro = new IntersectionObserver((vistos) => {
+    for (const v of vistos) {
+      if (!v.isIntersecting) continue;
+      const el = v.target, id = el.dataset.id;
+      olheiro.unobserve(el);
+      if (capas[id] !== undefined) continue;
+      capas[id] = null;
+      filaDeCapas = filaDeCapas.then(async () => {
+        try {
+          capas[id] = await gerarCapa(id);
+          if (!capas[id]) return;
+          for (const x of document.querySelectorAll('.capa[data-id="' + id + '"]')) pintar(x, capas[id]);
+          localStorage.setItem("capa:" + id, capas[id]);
+        } catch (e) { /* fica a capa colorida */ }
+      });
+    }
+  });
+  function previa(id, capa) {
+    capa.dataset.id = id;
+    try { capas[id] = capas[id] || localStorage.getItem("capa:" + id) || capas[id]; } catch (e) { /* sem armazenamento */ }
+    if (capas[id]) pintar(capa, capas[id]); else olheiro.observe(capa);
+  }
   async function listarMeus() {
     const u = usuario;
     if (!u) { vazio.classList.remove("tem-videos"); $("meus").textContent = ""; antes = {}; return; }
@@ -1283,6 +1331,7 @@
         const b = document.createElement("button"); b.type = "button";
         b.textContent = p.status === "pronto" ? "Ver e baixar" : p.status === "erro" ? "Usar prompt" : "Acompanhar";
         b.onclick = () => p.status === "erro" ? usar(p.prompt) : abrir(p);
+        if (p.status === "pronto") { previa(p.id, capa); capa.onclick = () => abrir(p); }
         item.append(capa, t, st, b); $("meus").append(item);
       }
       const atual = meus.find((p) => p.id === pedidoId);
