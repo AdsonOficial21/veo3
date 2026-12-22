@@ -593,6 +593,36 @@
   .capa.com-foto{background-size:contain;background-repeat:no-repeat;background-color:#111}
   .lateral i{display:grid;place-items:center}
   .recolhido .recolher svg{transform:scaleX(-1)}
+  /* ===== Galeria: capas, ações, filtros e janela do vídeo ===== */
+  .item[hidden]{display:none!important}
+  #meus{padding-bottom:40px}
+  .capa.com-foto{overflow:hidden;background:#111}
+  .capa .fundo,.capa .frente,.capa .previa{position:absolute;inset:0;width:100%;height:100%;background-position:center;pointer-events:none}
+  .capa .fundo{background-size:cover;filter:blur(18px) brightness(.65);transform:scale(1.2)}
+  .capa .frente{background-size:contain;background-repeat:no-repeat}
+  .capa .previa{object-fit:contain;z-index:1}
+  .capa.com-foto::before{position:relative;z-index:2}
+  .capa.tocando::before{opacity:0}
+  .selo-status,.acoes{z-index:3}
+  #meus[data-filtro="pronto"] .selo-status{display:none}
+  .item.pronto .capa{cursor:pointer}
+  .acoes{position:absolute;right:8px;bottom:8px;display:flex;gap:6px;opacity:0}
+  .item:hover .acoes,.item:focus-within .acoes{opacity:1}
+  @media(hover:none){.acoes{opacity:1}}
+  .item .acoes button{margin:0;width:36px;height:36px;padding:0;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;font-size:1rem;cursor:pointer}
+  .item small{margin-bottom:12px;font-size:.78rem}
+  .item small.expira{opacity:1;color:#d97706;font-weight:700}
+  .ferramentas{display:none;gap:8px;flex-wrap:wrap;width:100%;margin:8px 0}
+  .tem-videos>.ferramentas{display:flex}
+  .ferramentas input,.ferramentas select{height:40px;padding:0 14px;border:1px solid var(--borda);border-radius:12px;background:var(--cartao);color:var(--texto);font:inherit;font-size:.9rem}
+  .ferramentas input{flex:1;min-width:160px;max-width:340px}
+  #janela{width:min(880px,94vw);max-height:92vh;padding:16px;border:1px solid var(--borda);border-radius:20px;background:var(--cartao);color:var(--texto)}
+  #janela::backdrop{background:rgba(0,0,0,.75)}
+  #janela video,#janela img{display:block;width:100%;max-height:62vh;object-fit:contain;background:#000;border-radius:12px}
+  #janela p{margin:12px 0;overflow-wrap:anywhere}
+  #janela .linha{display:flex;gap:8px;flex-wrap:wrap}
+  #janela button{padding:10px 16px;border:1px solid var(--borda);border-radius:12px;background:var(--fundo2);color:var(--texto);font:inherit;font-weight:600;cursor:pointer}
+  #janela .principal{background:var(--destaque);border-color:var(--destaque);color:#fff}
 </style>
 </head>
 <body>
@@ -1269,7 +1299,91 @@
   // ===== Prévia dos vídeos: uma imagem de cada, baixada só quando o cartão aparece =====
   const capas = {};
   let filaDeCapas = Promise.resolve();
-  function pintar(el, url) { el.style.backgroundImage = 'url("' + url + '")'; el.classList.add("com-foto"); }
+  function pintar(el, url) {
+    if (el.classList.contains("com-foto")) return;
+    for (const nome of ["fundo", "frente"]) {
+      const i = document.createElement("span"); i.className = nome; i.style.backgroundImage = 'url("' + url + '")'; el.append(i);
+    }
+    el.classList.add("com-foto");
+  }
+  // ===== Vídeo (baixado uma vez), prévia, janela e filtros =====
+  const videos = {};
+  function pegarVideo(id) {
+    return videos[id] || (videos[id] = apiFetch("/video/" + id).then(async (r) => {
+      if (!r.ok) throw new Error("indisponível");
+      const b = await r.blob();
+      return { url: URL.createObjectURL(b), gif: b.type === "image/gif" };
+    }).catch((e) => { delete videos[id]; throw e; }));
+  }
+  function midia(v) {
+    const m = document.createElement(v.gif ? "img" : "video");
+    if (!v.gif) { m.autoplay = true; m.loop = true; m.playsInline = true; }
+    m.src = v.url; return m;
+  }
+  function ligarPrevia(capa, id) {
+    if (!matchMedia("(hover: hover) and (prefers-reduced-motion: no-preference)").matches) return;
+    let dentro = false, espera;
+    capa.onmouseenter = () => { dentro = true; espera = setTimeout(async () => {
+      try {
+        const m = midia(await pegarVideo(id));
+        if (!dentro) return;
+        m.className = "previa"; m.muted = true; capa.append(m); capa.classList.add("tocando");
+      } catch (e) { /* fica a capa */ }
+    }, 250); };
+    capa.onmouseleave = () => { dentro = false; clearTimeout(espera); capa.querySelector(".previa")?.remove(); capa.classList.remove("tocando"); };
+  }
+  function botao(texto, rotulo, acao, classe) {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = texto;
+    b.title = rotulo; b.setAttribute("aria-label", rotulo); if (classe) b.className = classe;
+    b.onclick = (e) => { e.stopPropagation(); acao(); }; return b;
+  }
+  async function salvar(id) {
+    try {
+      const v = await pegarVideo(id), a = document.createElement("a");
+      a.href = v.url; a.download = v.gif ? "video.gif" : "video.mp4"; a.click();
+    } catch (e) { alert("Não consegui baixar o vídeo. Tente de novo."); }
+  }
+  async function excluir(id) {
+    if (!confirm("Excluir este vídeo? Não dá para recuperar e os créditos não voltam.")) return;
+    try {
+      const r = await apiFetch("/api/pedidos/" + id, { method: "DELETE" });
+      if (!r.ok || !(await r.json()).cancelado) throw new Error();
+      $("janela")?.close(); listarMeus();
+    } catch (e) { alert("Não consegui excluir o vídeo."); }
+  }
+  async function verVideo(p) {
+    $("janela")?.remove();
+    const d = document.createElement("dialog"); d.id = "janela";
+    const area = document.createElement("div"); area.textContent = "Carregando vídeo...";
+    const texto = document.createElement("p"); texto.textContent = p.prompt;
+    const linha = document.createElement("div"); linha.className = "linha";
+    linha.append(botao("Baixar", "Baixar vídeo", () => salvar(p.id), "principal"),
+      botao("Usar prompt de novo", "Usar prompt de novo", () => { d.close(); usar(p.prompt); }),
+      botao("Excluir", "Excluir vídeo", () => excluir(p.id)),
+      botao("Fechar", "Fechar", () => d.close()));
+    d.append(area, texto, linha); document.body.append(d);
+    d.onclose = () => d.remove();
+    d.onclick = (e) => { if (e.target === d) d.close(); };
+    d.showModal();
+    try {
+      const m = midia(await pegarVideo(p.id)); if (!m.matches("img")) m.controls = true;
+      area.textContent = ""; area.append(m);
+    } catch (e) { area.textContent = "Não consegui carregar o vídeo. Feche e tente de novo."; }
+  }
+  function detalhes(p) {
+    if (!p.criado_em) return { texto: "", expira: false };
+    const idade = Date.now() - new Date(p.criado_em), h = Math.floor(idade / 36e5);
+    const resta = Math.ceil((7 * 864e5 - idade) / 864e5);
+    if (p.status === "pronto" && resta <= 2) return { texto: resta <= 1 ? "Expira em menos de 1 dia" : "Expira em 2 dias", expira: true };
+    const quando = h < 1 ? "agora há pouco" : h < 24 ? "há " + h + " h" : "há " + Math.floor(h / 24) + (h < 48 ? " dia" : " dias");
+    const modelo = p.modelo === "veo" ? "Veo" : "Omni";
+    return { texto: modelo + ", " + p.duracao + "s, " + p.orientacao + ", " + quando, expira: false };
+  }
+  function filtrar() {
+    const busca = ($("busca")?.value || "").trim().toLowerCase(), formato = $("formato")?.value || "";
+    for (const x of document.querySelectorAll("#meus .item"))
+      x.hidden = !x.dataset.prompt.includes(busca) || (!!formato && x.dataset.formato !== formato);
+  }
   async function gerarCapa(id) {
     const r = await apiFetch("/video/" + id);
     if (!r.ok) return null;
@@ -1321,21 +1435,44 @@
       meus = d.pedidos; $("fora").hidden = d.online;
       if (meus.some((p) => p.status === "pronto" && antes[p.id] && antes[p.id] !== "pronto")) avisar();
       antes = Object.fromEntries(meus.map((p) => [p.id, p.status]));
-      $("meus").textContent = "";
       vazio.classList.toggle("tem-videos", !!$("meus").dataset.filtro);
-      for (const p of meus) {
-        const item = document.createElement("div"); item.className = "item " + p.status;
-        const capa = document.createElement("div"); capa.className = "capa";
-        const selo = document.createElement("span"); selo.className = "selo-status"; selo.textContent = NOMES[p.status]; capa.append(selo);
-        const t = document.createElement("p"); t.textContent = p.prompt; t.title = p.prompt;
-        const st = document.createElement("small");
-        st.textContent = p.devolvido ? "Créditos devolvidos" : "";
-        const b = document.createElement("button"); b.type = "button";
-        b.textContent = p.status === "pronto" ? "Ver e baixar" : p.status === "erro" ? "Usar prompt" : "Acompanhar";
-        b.onclick = () => p.status === "erro" ? usar(p.prompt) : abrir(p);
-        if (p.status === "pronto") { previa(p.id, capa); capa.onclick = () => abrir(p); }
-        item.append(capa, t, st, b); $("meus").append(item);
+      if (!$("busca")) {
+        $("meus").insertAdjacentHTML("beforebegin", '<div class="ferramentas"><input id="busca" type="search" placeholder="Buscar pelo prompt" aria-label="Buscar pelo prompt"><select id="formato" aria-label="Formato"><option value="">Todos os formatos</option><option value="16:9">Horizontal</option><option value="9:16">Vertical</option></select></div>');
+        $("busca").oninput = filtrar; $("formato").onchange = filtrar;
       }
+      // Só recria o cartão que mudou, para não interromper a prévia.
+      const antigos = new Map([...$("meus").children].map((x) => [x.dataset.pid, x]));
+      meus.forEach((p, pos) => {
+        const info = detalhes(p), marca = p.status + "|" + p.devolvido;
+        let item = antigos.get(p.id);
+        antigos.delete(p.id);
+        if (!item || item.dataset.marca !== marca) {
+          const novo = document.createElement("div"); novo.className = "item " + p.status;
+          Object.assign(novo.dataset, { pid: p.id, marca, prompt: p.prompt.toLowerCase(), formato: p.orientacao || "" });
+          const capa = document.createElement("div"); capa.className = "capa";
+          const selo = document.createElement("span"); selo.className = "selo-status"; selo.textContent = NOMES[p.status]; capa.append(selo);
+          const t = document.createElement("p"); t.textContent = p.prompt; t.title = p.prompt;
+          novo.append(capa, t, document.createElement("small"));
+          if (p.status === "pronto") {
+            const acoes = document.createElement("div"); acoes.className = "acoes";
+            acoes.append(botao("⤓", "Baixar", () => salvar(p.id)), botao("↻", "Usar prompt de novo", () => usar(p.prompt)));
+            capa.append(acoes); capa.tabIndex = 0; capa.setAttribute("role", "button"); capa.setAttribute("aria-label", "Ver vídeo: " + p.prompt);
+            capa.onclick = () => verVideo(p);
+            capa.onkeydown = (e) => { if (e.target === capa && e.key === "Enter") verVideo(p); };
+            previa(p.id, capa); ligarPrevia(capa, p.id);
+          } else {
+            const erro = p.status === "erro";
+            novo.append(botao(erro ? "Usar prompt" : "Acompanhar", erro ? "Usar prompt" : "Acompanhar", () => erro ? usar(p.prompt) : abrir(p)));
+          }
+          if (item) item.replaceWith(novo);
+          item = novo;
+        }
+        const st = item.querySelector("small");
+        st.textContent = p.devolvido ? "Créditos devolvidos" : info.texto; st.className = info.expira ? "expira" : "";
+        if ($("meus").children[pos] !== item) $("meus").insertBefore(item, $("meus").children[pos] || null);
+      });
+      for (const x of antigos.values()) x.remove();
+      filtrar();
       const atual = meus.find((p) => p.id === pedidoId);
       $("cancelar").hidden = !atual || atual.status !== "na_fila";
     } catch (e) { $("fora").hidden = false; }
