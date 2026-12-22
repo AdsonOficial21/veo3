@@ -530,6 +530,13 @@
   .login-vitrine .arte { display: block; width: 100%; height: auto; }
   @media (min-width: 900px) and (min-height: 500px) { .login-vitrine .arte { height: 100%; object-fit: contain; } }
   @media (min-width: 640px) and (max-height: 499px) { .login-vitrine .arte { height: 100%; object-fit: contain; } }
+  .mensagem-erro:not(:empty){border:1px solid #e5484d;background:rgba(229,72,77,.12);border-radius:12px;padding:10px 14px;font-weight:700}
+  #meus{width:100%;max-height:38vh;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-top:18px}
+  .item{border:1px solid rgba(128,128,128,.3);border-radius:14px;padding:12px;text-align:left}
+  .item p{margin:0 0 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .item button,#cancelar,#repetir{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid rgba(128,128,128,.4);background:none;color:inherit;cursor:pointer;margin-top:6px}
+  #fora{color:#e5484d;font-weight:700;text-align:center}
+  @media(max-width:600px){#chipConfig .chip-item:not(:first-child){display:none}#prompt{font-size:16px}#pronto video{max-height:55vh;width:100%}#meus{grid-template-columns:1fr;max-height:30vh}}
 </style>
 </head>
 <body>
@@ -646,7 +653,7 @@
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
       </button>
     </div>
-    <div class="rodape-app"><span>Os vídeos podem conter erros. Confira o resultado antes de usar.</span><span><span id="contagem">0</span>/500</span></div>
+    <div class="rodape-app"><strong id="custoAqui"></strong><span>Os vídeos podem conter erros. Confira o resultado antes de usar.</span><span><span id="contagem">0</span>/500</span></div>
   </div>
 </section>
 
@@ -656,7 +663,7 @@
   <section id="espera" class="centro estreito" hidden>
     <div class="orbita" aria-hidden="true"></div>
     <h1>Gerando seu vídeo…</h1>
-    <p class="sub" id="textoEspera">Isso costuma levar alguns minutos. Não feche esta página.</p>
+    <p class="sub" id="textoEspera">Costuma levar cerca de 1 minuto quando não há fila.</p>
     <p class="tempo">Tempo de espera: <span id="tempo">0:00</span></p>
     <ul class="etapas">
       <li id="etapa1" class="feito"><span class="ponto"></span> Pedido recebido</li>
@@ -864,7 +871,13 @@
       '<span class="chip-item">' + iconeRelogio + d + 's</span>' +
       '<span class="chip-item">' + iconeTela + esc(orientacaoEscolhida) + '</span>';
     // Preço do Flow: Omni cobra por segundo (360p = 1, 720p = 3); Veo é fixo.
-    const creditos = m.id === "veo" ? 10 : d * (qualidadeEscolhida === "720p" ? 3 : 1);
+    const creditos = m.creditos_fixos ?? d * (m.creditos_por_segundo?.[qualidadeEscolhida] ?? (qualidadeEscolhida === "720p" ? 3 : 1));
+    if (m.creditos_fixos === undefined && m.id === "veo") return preco(10);
+    preco(creditos);
+  }
+  function preco(creditos) {
+    const c = $("custoAqui"); if (c) c.textContent = "Custa " + creditos + " créditos";
+    const m = modeloAtual(), qn = qualidadeEscolhida, d = m.duracao_min === m.duracao_max ? m.duracao_min : duracaoEscolhida;
     $("custoCreditos").textContent = creditos + " créditos";
     $("chipConfig").title = m.rotulo + " · " + qn + " · " + d + "s · " + orientacaoEscolhida;
   }
@@ -958,14 +971,11 @@
       pedidoId = dados.id;
       imagensReferencia = [];
       desenharMiniaturas();
-      guardar(pedidoId);
       try { localStorage.setItem("pedidoDono", usuario.uid); } catch (e) { /* segue sem */ }
       atualizarSaldo();
-      inicioEspera = Date.now();
-      $("eco").textContent = "“" + prompt + "”";
-      marcarEtapas("na_fila");
-      mostrar("espera");
-      acompanhar();
+      $("prompt").value = "";
+      $("prompt").dispatchEvent(new Event("input"));
+      listarMeus();
     } catch (e) {
       $("erroForm").textContent = e.message;
     } finally {
@@ -1016,20 +1026,20 @@
         // Deu erro: volta para a tela inicial e mostra o motivo.
         reiniciar();
         atualizarSaldo();
-        $("erroForm").textContent = d.erro || "Não foi possível gerar o vídeo agora.";
+        $("erroForm").textContent = (d.erro || "Não foi possível gerar o vídeo agora.") + (d.devolvido ? " Os créditos foram devolvidos." : "");
       } else if (d.status === "na_fila" && d.posicao > 1) {
         $("textoEspera").textContent =
           "Seu pedido está na fila (posição " + d.posicao + "). Não feche esta página.";
       } else {
         $("textoEspera").textContent =
-          "Isso costuma levar alguns minutos. Não feche esta página.";
+          "Costuma levar cerca de 1 minuto quando não há fila.";
       }
     } catch (e) {
       // Falha de rede: tenta de novo no próximo ciclo e, se persistir, avisa na tela.
       console.error("Erro ao consultar o pedido:", e);
       falhasSeguidas++;
       if (falhasSeguidas >= 3) {
-        $("textoEspera").textContent = "Sem resposta do servidor (" + (e && e.message ? e.message : e) + "). Tentando de novo...";
+        $("textoEspera").textContent = "Estamos sem conexão com o gerador. Tentando de novo...";
       }
     }
   }
@@ -1140,13 +1150,7 @@
   $("enviar").addEventListener("click", enviar);
   $("novo1").addEventListener("click", reiniciar);
   $("novo2").addEventListener("click", reiniciar);
-  $("voltar").addEventListener("click", () => {
-    // Cancela o pedido se ele ainda estiver na fila, e volta para o início.
-    if (pedidoId) apiFetch("/api/pedidos/" + pedidoId, { method: "DELETE" }).then(atualizarSaldo).catch(() => {});
-    reiniciar();
-  });
-
-
+  $("voltar").addEventListener("click", reiniciar);
   // Corta as bordas vazias da imagem da logo (ela vem com margem em volta) e usa a versão
   // cortada na logo do topo e no favicon. Se o navegador não deixar, fica a imagem original.
   (function ajustarLogo() {
@@ -1181,6 +1185,65 @@
     };
     im.src = URL_LOGO;
   })();
+  // ===== Meus vídeos =====
+  const vazio = document.querySelector(".vazio");
+  vazio.insertAdjacentHTML("beforeend", '<p id="fora" hidden>O gerador está fora do ar. Seu pedido ficará na fila.</p><div id="meus" aria-label="Meus vídeos (guardados por 7 dias)"></div>');
+  $("voltar").insertAdjacentHTML("afterend", '<button id="cancelar" type="button" hidden>Cancelar pedido</button>');
+  $("novo1").insertAdjacentHTML("beforebegin", '<button id="repetir" type="button">Usar este prompt de novo</button>');
+  $("voltar").textContent = "Voltar (o vídeo continua sendo feito)";
+  const NOMES = { na_fila: "Na fila", gerando: "Criando...", pronto: "Pronto", erro: "Não deu certo" };
+  let antes = {}, meus = [], audio = null;
+  document.addEventListener("click", () => { audio = audio || new AudioContext(); });
+  function avisar() {
+    document.title = "✓ Vídeo pronto!";
+    if (!audio) return;
+    const o = audio.createOscillator(), g = audio.createGain();
+    g.gain.value = 0.08; o.connect(g); g.connect(audio.destination); o.start(); o.stop(audio.currentTime + 0.25);
+  }
+  const titulo = document.title;
+  window.addEventListener("focus", () => { document.title = titulo; });
+  function abrir(p) {
+    pedidoId = p.id; inicioEspera = Date.now();
+    $("eco").textContent = "“" + p.prompt + "”";
+    marcarEtapas(p.status); mostrar("espera"); acompanhar();
+  }
+  async function listarMeus() {
+    const u = usuario;
+    if (!u) { $("meus").textContent = ""; antes = {}; return; }
+    try {
+      const r = await apiFetch("/api/meus", { cache: "no-store" });
+      if (!r.ok || u !== usuario) return;
+      const d = await r.json();
+      meus = d.pedidos; $("fora").hidden = d.online;
+      if (meus.some((p) => p.status === "pronto" && antes[p.id] && antes[p.id] !== "pronto")) avisar();
+      antes = Object.fromEntries(meus.map((p) => [p.id, p.status]));
+      $("meus").textContent = "";
+      for (const p of meus) {
+        const item = document.createElement("div"); item.className = "item";
+        const t = document.createElement("p"); t.textContent = p.prompt; t.title = p.prompt;
+        const st = document.createElement("small");
+        st.textContent = NOMES[p.status] + (p.devolvido ? " · créditos devolvidos" : "");
+        const b = document.createElement("button"); b.type = "button";
+        b.textContent = p.status === "pronto" ? "Ver e baixar" : p.status === "erro" ? "Usar prompt" : "Acompanhar";
+        b.onclick = () => p.status === "erro" ? usar(p.prompt) : abrir(p);
+        item.append(t, st, document.createElement("br"), b); $("meus").append(item);
+      }
+      const atual = meus.find((p) => p.id === pedidoId);
+      $("cancelar").hidden = !atual || atual.status !== "na_fila";
+    } catch (e) { $("fora").hidden = false; }
+  }
+  function usar(texto) {
+    reiniciar(); $("prompt").value = texto; $("prompt").dispatchEvent(new Event("input")); $("prompt").focus();
+  }
+  $("repetir").onclick = () => usar($("eco").textContent.slice(1, -1));
+  $("cancelar").onclick = async () => {
+    if ($("cancelar").textContent !== "Confirmar cancelamento") { $("cancelar").textContent = "Confirmar cancelamento"; return; }
+    $("cancelar").textContent = "Cancelar pedido";
+    await apiFetch("/api/pedidos/" + pedidoId, { method: "DELETE" });
+    reiniciar(); atualizarSaldo(); listarMeus();
+  };
+  setInterval(listarMeus, 4000);
+
   desenharTudo();
   carregarListas();
 
@@ -1218,7 +1281,7 @@
       authDomain: "veo-3-47e37.firebaseapp.com",
       projectId: "veo-3-47e37",
       appId: "1:928575054845:web:000fd6615a75df19b76f94",
-    }), { persistence: a.browserSessionPersistence }); // fechou a aba, pede login de novo
+    }), { persistence: a.browserLocalPersistence }); // continua conectado
     a.onAuthStateChanged(auth, async (u) => {
       usuario = u;
       mostrarSaldo(0);
@@ -1240,6 +1303,7 @@
       $("erroLogin").textContent = "";
       mostrarLogin(false);
       await atualizarSaldo();
+      listarMeus();
       let dono = null;
       try { dono = localStorage.getItem("pedidoDono"); } catch (e) { /* segue sem */ }
       if (usuario === u && lembrado() && dono === u.uid) {
