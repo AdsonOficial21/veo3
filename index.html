@@ -626,9 +626,9 @@
   .item .acoes button{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;border:0;background:rgba(255,255,255,.94);color:#1b1e2b;box-shadow:0 2px 8px rgba(0,0,0,.25)}
   .item .acoes button:hover{background:#4a5fe0;color:#fff}
   .acoes svg{width:18px;height:18px}
-  /* Respiro entre a galeria e a barra de criação: os cartões somem em degradê */
-  .vazio.tem-videos{margin-bottom:18px;padding-bottom:0;-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 56px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 56px),transparent)}
-  .vazio.tem-videos>#meus{flex-shrink:0;max-height:none;overflow:visible;padding-bottom:64px}
+  /* Respiro entre a galeria e a barra de criação: espaço livre, sem efeito */
+  .vazio.tem-videos{margin-bottom:32px;padding-bottom:0}
+  .vazio.tem-videos>#meus{flex-shrink:0;max-height:none;overflow:visible;padding-bottom:12px}
 </style>
 </head>
 <body>
@@ -1511,13 +1511,22 @@
     if (!b) return;
     if (b.dataset.acao === "novo") { document.querySelector('.lateral [data-filtro=""]').click(); $("prompt").focus(); }
     else if (b.dataset.acao === "recolher") $("formulario").classList.toggle("recolhido");
-    else {
-      $("meus").dataset.filtro = b.dataset.filtro;
-      for (const x of document.querySelectorAll(".lateral [data-filtro]")) x.classList.toggle("ativo", x === b);
-      vazio.classList.toggle("tem-videos", !!b.dataset.filtro);
-      document.querySelector(".galeria-titulo strong").textContent = b.querySelector("span").textContent;
-    }
+    else escolherAba(b);
   });
+
+  function escolherAba(b) {
+    $("meus").dataset.filtro = b.dataset.filtro;
+    for (const x of document.querySelectorAll(".lateral [data-filtro]")) x.classList.toggle("ativo", x === b);
+    vazio.classList.toggle("tem-videos", !!b.dataset.filtro);
+    document.querySelector(".galeria-titulo strong").textContent = b.querySelector("span").textContent;
+    try { localStorage.setItem("aba", b.dataset.filtro); } catch (e) { /* sem armazenamento */ }
+  }
+  // Ao atualizar a página, volta para a aba em que a pessoa estava.
+  try {
+    const salva = localStorage.getItem("aba");
+    const botaoSalvo = salva && document.querySelector('.lateral [data-filtro="' + salva + '"]');
+    if (botaoSalvo) escolherAba(botaoSalvo);
+  } catch (e) { /* sem armazenamento */ }
 
   desenharTudo();
   carregarListas();
