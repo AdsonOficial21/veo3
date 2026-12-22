@@ -626,6 +626,9 @@
   .item .acoes button{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;border:0;background:rgba(255,255,255,.94);color:#1b1e2b;box-shadow:0 2px 8px rgba(0,0,0,.25)}
   .item .acoes button:hover{background:#4a5fe0;color:#fff}
   .acoes svg{width:18px;height:18px}
+  /* Respiro entre a galeria e a barra de criação: os cartões somem em degradê */
+  .vazio.tem-videos{margin-bottom:18px;padding-bottom:0;-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 56px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 56px),transparent)}
+  .vazio.tem-videos>#meus{flex-shrink:0;max-height:none;overflow:visible;padding-bottom:64px}
 </style>
 </head>
 <body>
