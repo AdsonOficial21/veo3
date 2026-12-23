@@ -683,6 +683,10 @@
   #janela .linha .excluir{color:#e5484d}
   #janela .fechar{width:36px;height:36px;padding:0;border:0;border-radius:50%}
   @media(max-width:700px){#janela{min-width:0;width:94vw}#janela .linha .principal{flex-basis:100%}#janela .linha button:not(.principal){flex:1}}
+  /* Aviso de validade: etiqueta discreta */
+  .galeria-titulo{align-items:center}
+  .galeria-titulo span{display:inline-flex;align-items:center;gap:6px;opacity:1;padding:5px 11px;border:1px solid var(--borda);border-radius:99px;background:var(--cartao);color:var(--suave);font-size:.74rem;font-weight:500;white-space:nowrap}
+  .galeria-titulo span::before{content:"";width:13px;height:13px;background:currentColor;-webkit-mask:var(--relogio) center/contain no-repeat;mask:var(--relogio) center/contain no-repeat;--relogio:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E")}
 </style>
 </head>
 <body>
@@ -1336,7 +1340,7 @@
   })();
   // ===== Meus vídeos =====
   const vazio = document.querySelector(".vazio");
-  vazio.insertAdjacentHTML("beforeend", '<p id="fora" hidden>O gerador está fora do ar. Seu pedido ficará na fila.</p><div class="galeria-titulo"><strong>Meus vídeos</strong><span>Ficam guardados por 7 dias</span></div><div id="meus" aria-label="Meus vídeos (guardados por 7 dias)"></div>');
+  vazio.insertAdjacentHTML("beforeend", '<p id="fora" hidden>O gerador está fora do ar. Seu pedido ficará na fila.</p><div class="galeria-titulo"><strong>Meus vídeos</strong><span>Disponíveis por 7 dias</span></div><div id="meus" aria-label="Meus vídeos (guardados por 7 dias)"></div>');
   $("voltar").insertAdjacentHTML("afterend", '<button id="cancelar" type="button" hidden>Cancelar pedido</button>');
   $("novo1").insertAdjacentHTML("beforebegin", '<button id="repetir" type="button">Usar este prompt de novo</button>');
   $("voltar").textContent = "Voltar (o vídeo continua sendo feito)";
