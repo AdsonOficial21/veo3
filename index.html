@@ -671,7 +671,7 @@
   #janela .meta .quando{align-self:center;margin-left:4px}
   #janela .palco{position:relative;display:grid;place-items:center;width:100%;aspect-ratio:var(--r);overflow:hidden;background:#111}
   #janela .palco .desfoque{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(18px) brightness(.65);transform:scale(1.2);pointer-events:none}
-  #janela .palco video:not(.desfoque),#janela .palco img:not(.desfoque){position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:transparent;border-radius:0;max-height:none}
+  #janela .palco video:not(.desfoque),#janela .palco img:not(.desfoque){position:absolute;inset:0;width:100%;height:100%;object-fit:contain;margin:0;background:transparent;border-radius:0;max-height:none}
   #janela .painel{display:flex;flex-direction:column;gap:12px;padding:14px 18px 16px}
   #janela p{margin:0;line-height:1.45;font-size:.92rem;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   #janela .linha{display:flex;gap:8px;flex-wrap:wrap}
@@ -1437,17 +1437,13 @@
     try {
       const m = midia(await pegarVideo(p.id)); if (!m.matches("img")) m.controls = true;
       // Fundo desfocado, como na prévia: preenche os lados dos vídeos verticais.
-      let fundo;
-      if (m.matches("img")) { fundo = m.cloneNode(); }
-      else {
-        fundo = document.createElement("canvas"); fundo.width = 64; fundo.height = 36;
-        const pintarFundo = () => {
-          const w = m.videoWidth, h = m.videoHeight; if (!w || !h) return;
-          const e = Math.max(64 / w, 36 / h);
-          fundo.getContext("2d").drawImage(m, (64 - w * e) / 2, (36 - h * e) / 2, w * e, h * e);
-        };
-        for (const ev of ["loadeddata", "timeupdate", "seeked"]) m.addEventListener(ev, pintarFundo);
-      }
+      const fundo = document.createElement("canvas"); fundo.width = 64; fundo.height = 36;
+      const pintarFundo = () => {
+        const w = m.videoWidth || m.naturalWidth, h = m.videoHeight || m.naturalHeight; if (!w || !h) return;
+        const e = Math.max(64 / w, 36 / h);
+        fundo.getContext("2d").drawImage(m, (64 - w * e) / 2, (36 - h * e) / 2, w * e, h * e);
+      };
+      m.addEventListener(m.matches("img") ? "load" : "loadeddata", pintarFundo, { once: true });
       fundo.className = "desfoque"; fundo.setAttribute("aria-hidden", "true");
       area.textContent = ""; area.append(fundo, m);
     } catch (e) { area.textContent = "Não consegui carregar o vídeo. Feche e tente de novo."; }
