@@ -645,6 +645,13 @@
   .item small{margin-bottom:8px}
   @media(min-width:641px){.topo{height:56px}.logo{width:38px;height:38px}.conta{top:6px}}
   @media(max-width:700px){#meus{grid-template-columns:repeat(2,1fr)}.lateral .cont{margin-left:0}}
+  .item small{display:flex;flex-wrap:wrap;align-items:center;gap:5px;opacity:1;color:var(--suave);margin:8px 12px 12px}
+  .item small.expira{color:#d97706}
+  .etq{display:inline-flex;align-items:center;gap:4px;padding:3px 7px;border:1px solid var(--borda);border-radius:7px;font-weight:600;line-height:1.2}
+  .etq svg{width:12px;height:12px}
+  .etq.modelo{border-color:transparent;background:var(--destaque-fundo);color:var(--destaque)}
+  .item small .quando{margin-left:auto;white-space:nowrap}
+  @media(max-width:600px){.item small .quando{margin-left:0;width:100%}}
 </style>
 </head>
 <body>
@@ -1397,9 +1404,16 @@
     const idade = Date.now() - new Date(p.criado_em), h = Math.floor(idade / 36e5);
     const resta = Math.ceil((7 * 864e5 - idade) / 864e5);
     if (p.status === "pronto" && resta <= 2) return { texto: resta <= 1 ? "Expira em menos de 1 dia" : "Expira em 2 dias", expira: true };
-    const quando = h < 1 ? "agora há pouco" : h < 24 ? "há " + h + " h" : "há " + Math.floor(h / 24) + (h < 48 ? " dia" : " dias");
+    const quando = h < 1 ? "agora" : h < 24 ? "há " + h + " h" : "há " + Math.floor(h / 24) + (h < 48 ? " dia" : " dias");
     const modelo = p.modelo === "veo" ? "Veo" : "Omni";
-    return { texto: modelo + ", " + p.duracao + "s, " + p.orientacao + ", " + quando, expira: false };
+    const vertical = p.orientacao === "9:16";
+    const etiqueta = (classe, desenho, texto) => '<span class="etq ' + classe + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + desenho + '</svg>' + texto + '</span>';
+    const html =
+      etiqueta("modelo", '<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>', modelo) +
+      etiqueta("", '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', Number(p.duracao) + "s") +
+      etiqueta("", vertical ? '<rect x="7" y="3" width="10" height="18" rx="2"/>' : '<rect x="3" y="7" width="18" height="10" rx="2"/>', vertical ? "9:16" : "16:9") +
+      '<span class="quando">' + quando + '</span>';
+    return { texto: "", html, expira: false };
   }
   // Número de vídeos ao lado de cada aba do menu.
   function contar() {
@@ -1509,7 +1523,9 @@
           item = novo;
         }
         const st = item.querySelector("small");
-        st.textContent = p.devolvido ? "Créditos devolvidos" : info.texto; st.className = info.expira ? "expira" : "";
+        st.className = info.expira ? "expira" : "";
+        if (info.html && !p.devolvido) st.innerHTML = info.html;
+        else st.textContent = p.devolvido ? "Créditos devolvidos" : info.texto;
         if ($("meus").children[pos] !== item) $("meus").insertBefore(item, $("meus").children[pos] || null);
       });
       for (const x of antigos.values()) x.remove();
