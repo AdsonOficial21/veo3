@@ -629,6 +629,22 @@
   /* Respiro entre a galeria e a barra de criação: espaço livre, sem efeito */
   .vazio.tem-videos{margin-bottom:32px;padding-bottom:0}
   .vazio.tem-videos>#meus{flex-shrink:0;max-height:none;overflow:visible;padding-bottom:12px}
+  /* ===== Acabamento: galeria larga, contadores, filtros e topo compacto ===== */
+  #meus{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));margin-top:8px}
+  .lateral button[data-filtro]{gap:10px;white-space:nowrap;padding-right:10px}
+  .lateral .cont{margin-left:auto;min-width:24px;padding:1px 7px;border-radius:99px;background:var(--destaque-fundo);color:var(--destaque);font-size:.75rem;text-align:center}
+  .lateral .cont:empty,.recolhido .lateral .cont{display:none}
+  .vazio.tem-videos{gap:6px;padding-top:0}
+  .ferramentas{margin:2px 0 0}
+  .ferramentas input,#formato{height:36px}
+  .ferramentas input{padding-left:36px;background:var(--cartao) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23808799' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-4-4'/%3E%3C/svg%3E") no-repeat 12px center/16px}
+  #formato{display:flex;gap:2px;padding:3px;border:1px solid var(--borda);border-radius:12px;background:var(--cartao)}
+  #formato button{margin:0;padding:0 12px;border:0;border-radius:9px;background:none;color:var(--suave);font:inherit;font-size:.85rem;font-weight:600;cursor:pointer}
+  #formato button[aria-pressed="true"]{background:var(--destaque-fundo);color:var(--destaque)}
+  .item p{margin-top:8px}
+  .item small{margin-bottom:8px}
+  @media(min-width:641px){.topo{height:56px}.logo{width:38px;height:38px}.conta{top:6px}}
+  @media(max-width:700px){#meus{grid-template-columns:repeat(2,1fr)}.lateral .cont{margin-left:0}}
 </style>
 </head>
 <body>
@@ -1385,8 +1401,18 @@
     const modelo = p.modelo === "veo" ? "Veo" : "Omni";
     return { texto: modelo + ", " + p.duracao + "s, " + p.orientacao + ", " + quando, expira: false };
   }
+  // Número de vídeos ao lado de cada aba do menu.
+  function contar() {
+    const n = (...st) => meus.filter((p) => st.includes(p.status)).length;
+    const totais = { "": meus.length, pronto: n("pronto"), andamento: n("na_fila", "gerando"), erro: n("erro") };
+    for (const b of document.querySelectorAll(".lateral [data-filtro]")) {
+      let c = b.querySelector(".cont");
+      if (!c) { c = document.createElement("b"); c.className = "cont"; b.append(c); }
+      c.textContent = totais[b.dataset.filtro] || "";
+    }
+  }
   function filtrar() {
-    const busca = ($("busca")?.value || "").trim().toLowerCase(), formato = $("formato")?.value || "";
+    const busca = ($("busca")?.value || "").trim().toLowerCase(), formato = $("formato")?.dataset.valor || "";
     for (const x of document.querySelectorAll("#meus .item"))
       x.hidden = !x.dataset.prompt.includes(busca) || (!!formato && x.dataset.formato !== formato);
   }
@@ -1443,8 +1469,14 @@
       antes = Object.fromEntries(meus.map((p) => [p.id, p.status]));
       vazio.classList.toggle("tem-videos", !!$("meus").dataset.filtro);
       if (!$("busca")) {
-        $("meus").insertAdjacentHTML("beforebegin", '<div class="ferramentas"><input id="busca" type="search" placeholder="Buscar pelo prompt" aria-label="Buscar pelo prompt"><select id="formato" aria-label="Formato"><option value="">Todos os formatos</option><option value="16:9">Horizontal</option><option value="9:16">Vertical</option></select></div>');
-        $("busca").oninput = filtrar; $("formato").onchange = filtrar;
+        $("meus").insertAdjacentHTML("beforebegin", '<div class="ferramentas"><input id="busca" type="search" placeholder="Buscar pelo prompt" aria-label="Buscar pelo prompt"><div id="formato" data-valor="" role="group" aria-label="Formato"><button type="button" data-v="" aria-pressed="true">Todos</button><button type="button" data-v="16:9" aria-pressed="false">Horizontal</button><button type="button" data-v="9:16" aria-pressed="false">Vertical</button></div></div>');
+        $("busca").oninput = filtrar; $("formato").onclick = (e) => {
+          const b = e.target.closest("button");
+          if (!b) return;
+          $("formato").dataset.valor = b.dataset.v;
+          for (const x of $("formato").children) x.setAttribute("aria-pressed", String(x === b));
+          filtrar();
+        };
       }
       // Só recria o cartão que mudou, para não interromper a prévia.
       const antigos = new Map([...$("meus").children].map((x) => [x.dataset.pid, x]));
@@ -1481,6 +1513,7 @@
         if ($("meus").children[pos] !== item) $("meus").insertBefore(item, $("meus").children[pos] || null);
       });
       for (const x of antigos.values()) x.remove();
+      contar();
       filtrar();
       const atual = meus.find((p) => p.id === pedidoId);
       $("cancelar").hidden = !atual || atual.status !== "na_fila";
