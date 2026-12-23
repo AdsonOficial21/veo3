@@ -662,14 +662,11 @@
   .item small.devolvido{align-self:flex-start;flex-wrap:nowrap;gap:6px;min-height:0;margin:8px 12px 10px;padding:4px 10px 4px 8px;border-radius:99px;background:rgba(16,163,112,.12);color:#0f7a57;font-size:.74rem;font-weight:700;line-height:1.3}
   .item small.devolvido svg{width:14px;height:14px;flex:none}
   :root:not([data-tema="claro"]) .item small.devolvido{color:#4ade9f}
-  /* Erro: sem capa colorida; o status só aparece onde há cartões misturados */
-  .item.erro .capa{height:auto;display:block;background:none;padding:12px 12px 0}
-  .item.erro .capa::before{display:none}
-  .item.erro .selo-status{position:static;display:inline-flex;align-items:center;gap:6px;padding:0;background:none;font-size:.76rem}
-  .item.erro .selo-status::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
-  .item.erro p{margin-top:8px}
-  #meus[data-filtro="erro"] .item.erro .capa{display:none}
-  #meus[data-filtro="erro"] .item.erro p{margin-top:14px}
+  /* Erro: capa grafite com ícone de vídeo indisponível */
+  .item.erro .capa{height:88px;background:radial-gradient(120% 140% at 50% 0%,#353d55 0%,#1d2233 70%)}
+  .item.erro .capa::before{content:"";width:42px;height:42px;border:1px solid rgba(255,255,255,.14);border-radius:12px;background:rgba(255,255,255,.07) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c5cbe0' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.7 6H14a2 2 0 0 1 2 2v3.3l1 1L22 9v7M16 16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h2M2 2l20 20'/%3E%3C/svg%3E") center/22px no-repeat}
+  .item.erro .selo-status{background:rgba(0,0,0,.4);color:#ffb4b4;font-size:.7rem}
+  #meus[data-filtro="erro"] .item.erro .selo-status{display:none}
 </style>
 </head>
 <body>
