@@ -936,6 +936,25 @@
   .rodape-msg i{color:#0b6b5c}
   #painelSuporte #linkSuporte{background:linear-gradient(155deg,#0b6b5c,#064a41)}
   #painelSuporte #linkSuporte:hover{filter:brightness(1.12)}
+  /* suporte no celular: cabeçalho compacto, centralizado na tela */
+  @media (max-width:700px){
+    #formulario.em-suporte>#painelSuporte{position:fixed;inset:64px 0 0;z-index:5;display:flex;box-sizing:border-box;margin:0;padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px));overflow-y:auto;background:var(--fundo)}
+    #formulario #painelSuporte .colunas{display:block;width:100%;max-width:460px;min-height:0;margin:auto}
+    #formulario #painelSuporte aside{display:block;width:100%}
+    #formulario #painelSuporte aside .info{display:grid;grid-template-columns:64px 1fr;column-gap:14px;align-content:center;padding:16px}
+    #formulario #painelSuporte aside .info .zap{grid-row:span 2;align-self:center}
+    #formulario #painelSuporte aside .info h3{align-self:end;margin:0;font-size:1.15rem}
+    #formulario #painelSuporte .info #textoSuporte{margin:4px 0 0;font-size:.82rem}
+    #formulario #painelSuporte .info ol{display:none}
+    #formulario #painelSuporte .envio{padding:18px 16px 16px}
+    #formulario #painelSuporte .assuntos{grid-template-columns:1fr;gap:8px;margin-top:14px}
+    #formulario #painelSuporte .assuntos button{min-height:44px}
+    #formulario #painelSuporte label[for="problema"]{margin-top:16px}
+    #formulario #painelSuporte #problema{min-height:0;height:clamp(96px,calc(100dvh - 612px),240px)}
+    #formulario #painelSuporte #linkSuporte{margin-top:12px}
+  }
+  /* 4 assuntos: 2 por linha no computador */
+  @media (min-width:701px){#formulario #painelSuporte .assuntos{grid-template-columns:repeat(2,1fr)}}
   /* sem título no topo das abas */
   .galeria-titulo strong{display:none}
   .galeria-titulo{justify-content:flex-end}
@@ -989,147 +1008,22 @@
   #painelCompra{display:none;width:100%;max-width:860px;margin:auto;padding:8px 0;text-align:left}
   .em-compra>#painelCompra{display:block}
   .em-compra>:not(.lateral):not(#painelCompra){display:none !important}
-  .cartao-compra{padding:28px 30px;border:1px solid var(--borda);border-radius:24px;background:var(--cartao);box-shadow:var(--sombra)}
-  #painelCompra header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
-  #painelCompra h2{margin:0;font-size:1.6rem;letter-spacing:-.02em}
-  #painelCompra header p{margin:4px 0 0;color:var(--suave);font-size:.92rem}
-  #painelCompra .saldo-atual{flex:none;padding:8px 16px;border-radius:14px;background:var(--destaque-fundo);color:var(--suave);font-size:.74rem;text-align:right}
-  #painelCompra .saldo-atual b{display:block;color:var(--destaque);font-size:1.25rem}
-  #painelCompra button{font:inherit;cursor:pointer}
-  #painelCompra .pacotes{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:22px}
-  #painelCompra .pacotes button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:16px 6px;border:1.5px solid var(--borda);border-radius:18px;background:var(--cartao);color:var(--texto);transition:transform .15s,border-color .15s,box-shadow .15s}
-  #painelCompra .pacotes i{margin-bottom:6px;color:var(--destaque);font-size:1.3rem}
-  #painelCompra .pacotes b{font-size:1.6rem}
-  #painelCompra .pacotes small{color:var(--suave);font-size:.76rem}
-  #painelCompra .pacotes em{margin-top:8px;padding:3px 9px;border-radius:99px;background:var(--destaque-fundo);color:var(--destaque);font-size:.7rem;font-style:normal;font-weight:600}
-  #painelCompra .pacotes button:hover{transform:translateY(-3px);border-color:var(--destaque)}
-  #painelCompra .pacotes button[aria-pressed="true"]{border-color:var(--destaque);box-shadow:0 0 0 3px rgba(91,95,214,.18)}
-  #painelCompra .outra{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px;font-weight:600;font-size:.9rem}
-  #painelCompra .contador{display:flex;overflow:hidden;border:1px solid var(--borda);border-radius:12px;background:var(--fundo2)}
-  #painelCompra .contador button{width:42px;border:0;background:none;color:var(--destaque);font-size:1.2rem}
-  #painelCompra input{width:100px;padding:9px 4px;border:0;background:transparent;color:var(--texto);font:inherit;font-weight:700;text-align:center;-moz-appearance:textfield}
-  #painelCompra input::-webkit-inner-spin-button{-webkit-appearance:none}
-  #painelCompra footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;margin-top:18px;padding-top:18px;border-top:1px solid var(--borda)}
-  #painelCompra footer span,#painelCompra footer small{display:block;color:var(--suave);font-size:.78rem}
-  #painelCompra footer strong{display:block;font-size:1.45rem}
-  #linkCompra{display:flex;align-items:center;gap:9px;padding:14px 26px;border-radius:14px;background:#128c4a;color:#fff;font-weight:600;text-decoration:none}
-  #linkCompra:hover{background:#0f7a40}
-  #linkCompra i{font-size:1.25rem}
-  @media (max-width:640px){.cartao-compra{padding:20px 16px}#painelCompra .pacotes{grid-template-columns:repeat(2,1fr)}#linkCompra{width:100%;justify-content:center}}
+  @media (max-width:640px){}
   /* borda que marca a seção de compra */
   .lateral button.comprar.ativo{outline:3px solid #22b35e;outline-offset:3px}
   /* compra de créditos: tema verde */
   #painelCompra{--destaque:#128c4a;--destaque-fundo:rgba(18,140,74,.1)}
-  #painelCompra .cartao-compra{padding:32px;border-top:5px solid #128c4a;box-shadow:0 18px 45px rgba(11,92,49,.12)}
-  #painelCompra header{padding-bottom:20px;border-bottom:1px solid var(--borda)}
-  #painelCompra .saldo-atual{padding:10px 20px;border:1px solid rgba(18,140,74,.25)}
-  #painelCompra .saldo-atual b{font-size:1.5rem}
-  #painelCompra .pacotes button{position:relative;padding:20px 8px 16px}
-  #painelCompra .pacotes i{display:grid;place-items:center;width:46px;height:46px;margin-bottom:10px;border-radius:50%;background:var(--destaque-fundo);font-size:1.2rem}
-  #painelCompra .pacotes b{font-size:1.85rem;letter-spacing:-.02em}
-  #painelCompra .pacotes em{margin-top:12px;padding:4px 11px}
-  #painelCompra .pacotes button:hover{box-shadow:0 10px 22px rgba(18,140,74,.16)}
-  #painelCompra .pacotes button[aria-pressed="true"]{border:2px solid #128c4a;background:linear-gradient(var(--destaque-fundo),var(--destaque-fundo)),var(--cartao);box-shadow:0 10px 24px rgba(18,140,74,.2)}
-  #painelCompra .pacotes button[aria-pressed="true"]::after{content:"✓";position:absolute;top:8px;right:8px;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#128c4a;color:#fff;font-size:.8rem;font-weight:700}
-  #painelCompra .pacotes button[aria-pressed="true"] i,#painelCompra .pacotes button[aria-pressed="true"] em{background:#128c4a;color:#fff}
-  #painelCompra button:focus-visible,#linkCompra:focus-visible{outline:2px solid #128c4a;outline-offset:2px}
-  #painelCompra footer{padding:18px 20px;border:1px solid rgba(18,140,74,.25);border-radius:18px;background:var(--destaque-fundo)}
-  #painelCompra footer strong{font-size:1.7rem;color:#128c4a}
-  #linkCompra{padding:15px 28px;box-shadow:0 8px 18px rgba(18,140,74,.3)}
-  @media (max-width:640px){#painelCompra .cartao-compra{padding:20px 16px}}
-  #painelCompra .pacotes .preco{margin-top:6px;color:#128c4a;font-size:1.15rem;font-weight:700}
-  #painelCompra .passo{display:flex;align-items:center;gap:9px;margin:18px 0 0;font-size:.95rem}
-  #painelCompra .passo span{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#128c4a;color:#fff;font-size:.75rem}
-  #painelCompra .passo+.pacotes,#painelCompra .passo+footer{margin-top:10px}
-  #painelCompra .outra label small{display:block;color:var(--suave);font-size:.74rem;font-weight:400}
-  #painelCompra #resumoSaldo{color:var(--texto);font-weight:600}
-  #painelCompra .aviso-compra{margin:8px 0 0;color:var(--suave);font-size:.76rem;text-align:right}
+  @media (max-width:640px){}
   /* telas baixas: painel de compra mais compacto */
   @media (max-height:820px) and (min-width:641px){
     #painelCompra{padding:0}
-    #painelCompra .cartao-compra{padding:18px 28px}
-    #painelCompra h2{font-size:1.4rem}
-    #painelCompra header{padding-bottom:12px}
-    #painelCompra .saldo-atual{padding:6px 16px}
-    #painelCompra .pacotes{margin-top:14px}
-    #painelCompra .pacotes button{padding:12px 6px 10px}
-    #painelCompra .pacotes i{width:30px;height:30px;margin-bottom:2px;font-size:.9rem}
-    #painelCompra .pacotes .preco{margin-top:2px;font-size:1.05rem}
-    #painelCompra .pacotes b{font-size:1.55rem}
-    #painelCompra .pacotes em{margin-top:6px}
-    #painelCompra .outra{margin-top:12px}
-    #painelCompra footer{margin-top:12px;padding:10px 18px}
-    #painelCompra footer strong{font-size:1.4rem}
-    #linkCompra{padding:12px 24px}
-    #painelCompra .cartao-compra{padding:14px 28px}
-    #painelCompra header p{margin-top:0}
-    #painelCompra .passo{margin-top:10px}
-    #painelCompra .passo+.pacotes,#painelCompra .passo+footer{margin-top:8px}
-    #painelCompra .pacotes i{display:none}
-    #painelCompra .outra{margin-top:8px}
-    #painelCompra .aviso-compra{margin-top:5px}
   }
-  /* acabamento da tela de compra */
-  #painelCompra .cartao-compra{overflow:hidden;border-top:0;border-radius:26px;box-shadow:0 24px 60px rgba(11,92,49,.16)}
-  #painelCompra header{align-items:center;margin:-32px -32px 0;padding:24px 32px;border:0;background:radial-gradient(420px 180px at 85% 0,rgba(94,234,150,.35),transparent 70%),linear-gradient(120deg,#07482a,#128c4a);color:#fff}
-  #painelCompra header p{color:rgba(255,255,255,.82)}
-  #painelCompra .saldo-atual{border-color:rgba(255,255,255,.28);background:rgba(255,255,255,.14);color:rgba(255,255,255,.85)}
-  #painelCompra .saldo-atual b{color:#fff}
-  #painelCompra .pacotes button{border-radius:20px;background:linear-gradient(180deg,var(--cartao),rgba(18,140,74,.05)),var(--cartao)}
-  #painelCompra .pacotes button[aria-pressed="true"]{border-color:#0b5c31;background:linear-gradient(160deg,#0b5c31,#15984f);color:#fff;box-shadow:0 14px 28px rgba(11,92,49,.32);transform:translateY(-3px)}
-  #painelCompra .pacotes button[aria-pressed="true"] small,#painelCompra .pacotes button[aria-pressed="true"] .preco{color:#fff}
-  #painelCompra .pacotes button[aria-pressed="true"] i,#painelCompra .pacotes button[aria-pressed="true"] em{background:rgba(255,255,255,.18);color:#fff}
-  #painelCompra .pacotes button[aria-pressed="true"]::after{background:#fff;color:#0b5c31}
-  #painelCompra .contador{border-color:rgba(18,140,74,.35);border-radius:99px}
-  #linkCompra{border-radius:99px;background:linear-gradient(100deg,#0f7a40,#17a355)}
-  #linkCompra:hover{filter:brightness(1.08)}
-  @media (max-width:640px){#painelCompra header{margin:-20px -16px 0;padding:18px 16px}}
+  @media (max-width:640px){}
   @media (max-height:820px) and (min-width:641px){
-    #painelCompra header{margin:-14px -28px 0;padding:14px 28px}
-    #painelCompra .pacotes i{display:grid;position:absolute;top:9px;left:9px;width:28px;height:28px;margin:0;font-size:.8rem}
   }
   /* estilo checkout: lista de pacotes + resumo ao lado */
   @media (min-width:901px){
-    #painelCompra .cartao-compra{display:grid;grid-template-columns:minmax(0,1fr) 290px;grid-template-rows:auto auto auto auto 1fr;column-gap:24px;align-items:start;padding:22px 26px}
-    #painelCompra header{grid-column:1/-1;margin:0;padding:0 0 14px;border-bottom:1px solid var(--borda);background:none;color:var(--texto)}
-    #painelCompra header p{color:var(--suave)}
-    #painelCompra .saldo-atual{border-color:rgba(18,140,74,.3);background:var(--destaque-fundo);color:var(--suave)}
-    #painelCompra .saldo-atual b{color:#128c4a}
-    #painelCompra h3.passo{grid-column:1;grid-row:2;margin-top:14px}
-    #painelCompra .pacotes{grid-column:1;grid-row:3;display:flex;flex-direction:column;gap:8px;margin-top:10px}
-    #painelCompra .pacotes button{display:grid;grid-template-columns:34px 56px 58px 1fr auto;column-gap:10px;align-items:center;text-align:left;min-height:58px;padding:8px 16px;border-radius:14px;background:var(--cartao);color:var(--texto);transform:none}
-    #painelCompra .pacotes i{display:grid;position:static;width:34px;height:34px;margin:0}
-    #painelCompra .pacotes b{font-size:1.3rem}
-    #painelCompra .pacotes em{justify-self:start;margin:0}
-    #painelCompra .pacotes .preco{margin:0;font-size:1.15rem}
-    #painelCompra .pacotes button[aria-pressed="true"]{border-color:#128c4a;background:linear-gradient(var(--destaque-fundo),var(--destaque-fundo)),var(--cartao);color:var(--texto);box-shadow:inset 5px 0 0 #128c4a;transform:none}
-    #painelCompra .pacotes button[aria-pressed="true"] small{color:var(--suave)}
-    #painelCompra .pacotes button[aria-pressed="true"] .preco{color:#128c4a}
-    #painelCompra .pacotes button[aria-pressed="true"] i,#painelCompra .pacotes button[aria-pressed="true"] em{background:#128c4a;color:#fff}
-    #painelCompra .pacotes button[aria-pressed="true"]::after{display:none}
-    #painelCompra .outra{grid-column:1;grid-row:4;margin-top:12px}
-    #painelCompra h3.passo~h3.passo{grid-column:2;grid-row:2}
-    #painelCompra footer{grid-column:2;grid-row:3;flex-direction:column;align-items:stretch;margin-top:10px;padding:22px 20px;border:0;background:linear-gradient(165deg,#0b3f26,#0f6b3b);color:#fff}
-    #painelCompra footer span,#painelCompra footer small{color:rgba(255,255,255,.78)}
-    #painelCompra footer strong{margin:6px 0 10px;color:#fff;font-size:1.5rem;line-height:1.25}
-    #painelCompra #resumoSaldo{margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.2);color:#fff}
-    #painelCompra #linkCompra{justify-content:center;padding:14px 10px;background:#fff;color:#0b5c31}
-    #painelCompra .aviso-compra{grid-column:2;grid-row:4;text-align:center}
   }
-  #painelCompra .outra>div{font-weight:600}
-  #painelCompra .outra small{display:block;color:var(--suave);font-size:.74rem;font-weight:400}
-  #linkMais{display:flex;flex:none;align-items:center;gap:8px;padding:11px 18px;border:2px solid #128c4a;border-radius:99px;color:#128c4a;font-weight:600;text-decoration:none}
-  #linkMais:hover{background:rgba(18,140,74,.1)}
-  #linkMais:focus-visible{outline:2px solid #128c4a;outline-offset:2px}
-  /* ajustes: título, saldo, ajuda e aviso */
-  #painelCompra header{align-items:center}
-  #painelCompra h2{position:relative;padding-left:16px;font-size:1.55rem;line-height:1.25;letter-spacing:-.025em}
-  #painelCompra h2::before{content:"";position:absolute;left:0;top:2px;bottom:2px;width:5px;border-radius:9px;background:linear-gradient(#17a355,#0b5c31)}
-  #painelCompra .saldo-atual{display:flex;align-items:center;gap:12px;padding:10px 20px;border-radius:99px;font-size:.88rem;font-weight:600}
-  #painelCompra .saldo-atual b{font-size:1.55rem;line-height:1.2}
-  #painelCompra .outra>div{font-size:1rem;line-height:1.35}
-  #painelCompra .outra small{margin-top:2px;font-size:.84rem}
-  #painelCompra .aviso-compra{margin-top:12px;padding:10px 14px;border:1px dashed rgba(18,140,74,.4);border-radius:14px;background:var(--destaque-fundo);color:var(--texto);font-size:.84rem;line-height:1.45;text-align:center}
   /* recentes com setas para ver todos */
   #recentes{position:relative}
   #recentes>div{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:4px 0 8px}
@@ -1188,6 +1082,8 @@
 #formulario{background:radial-gradient(130% 45% at 50% 12%,rgba(123,97,255,.12),transparent 75%);width:100%;box-sizing:border-box}
 .compositor{width:100%}
 #formulario .vazio:not(.tem-videos){justify-content:flex-start;padding-top:max(8px,calc(14dvh - 66px))!important}}
+  @media (max-width:640px){
+  }
 </style>
 <style>
   #confirmaCancelar { width: min(94vw, 460px); padding: 30px 28px 24px; border: 1px solid var(--borda); border-radius: 24px; text-align: center; box-shadow: 0 32px 80px -12px rgba(12,10,30,.4); }
@@ -1233,6 +1129,109 @@
 #recentes>div>button:not(.vertical) .capa .frente{background-size:cover}
 #recentes>div>button:not(.vertical) .capa .previa{object-fit:cover}
 }
+
+  /* biblioteca no celular: tamanhos */
+  @media (max-width:640px){
+    #formulario .vazio .ideia{min-height:40px;padding:0 8px !important;font-size:.82rem !important}
+    #formulario .galeria-titulo span{font-size:.76rem}
+    #formulario .ferramentas{gap:10px;margin:8px 0 4px}
+    #formulario .ferramentas input{flex:1 0 100%;max-width:none;height:44px;font-size:.92rem}
+    #formulario #formato{width:100%;height:42px}
+    #formulario #formato button{flex:1}
+    #formulario #meus{gap:12px;margin-top:10px}
+    #formulario #meus .capa{height:auto;aspect-ratio:16/10}
+    #formulario #meus .item p{margin:10px 10px 0;font-size:.86rem;line-height:1.35;min-height:2.7em}
+    #formulario #meus .item small{margin:6px 10px 10px;font-size:.74rem;line-height:1.6}
+  }
+
+  /* biblioteca no celular: sugestões em uma linha */
+  @media (max-width:640px){
+    #formulario .vazio.tem-videos .ideias{display:flex !important;flex-wrap:nowrap !important;justify-content:flex-start !important;overflow-x:auto;flex-shrink:0;scrollbar-width:none;padding-bottom:4px !important}
+    #formulario .vazio.tem-videos .ideias::-webkit-scrollbar{display:none}
+    #formulario .vazio.tem-videos .ideia{flex:none;width:auto !important;padding:0 14px !important}
+  }
+
+  /* Prontos, Não deram certo e Lixeira: sem sugestões */
+  #formulario .vazio:has(#meus[data-filtro="pronto"]) .ideias,#formulario .vazio:has(#meus[data-filtro="erro"]) .ideias,#formulario .vazio:has(#meus[data-filtro="lixeira"]) .ideias{display:none !important}
+
+  /* lixeira no celular: botões um abaixo do outro */
+  @media (max-width:640px){
+    #formulario #meus .item .acoes-lixeira{flex-direction:column;gap:8px;margin:8px 10px 10px;padding-top:10px}
+    #formulario #meus .item .acoes-lixeira button{flex:none;width:100%;height:38px;min-height:38px;margin:0 !important;padding:0 8px !important;white-space:nowrap;font-size:.8rem}
+  }
+</style>
+<style>
+  /* Comprar créditos, versão 3: barra de saldo */
+  #painelCompra .v3-esq{display:flex;flex-direction:column;gap:12px;min-width:0}
+  #painelCompra .v3-hero{text-align:center;padding:16px;border-radius:18px;background:rgba(18,140,74,.12)}
+  #painelCompra .v3-hero small{display:block;color:var(--suave)}
+  #painelCompra .v3-hero strong{display:block;font-size:3.2rem;line-height:1.1;color:#128c4a;font-variant-numeric:tabular-nums}
+  #painelCompra .v3-barra{display:flex;height:12px;margin:10px 0 6px;border-radius:6px;overflow:hidden}
+  #painelCompra .v3-barra i:first-child{background:#0b5c31;transition:width .25s}
+  #painelCompra .v3-barra i:last-child{flex:1;background:#25d366}
+  #painelCompra .v3-linha,#painelCompra .v3-rende p{display:flex;justify-content:space-between;gap:10px;font-size:.85rem}
+  #painelCompra .v3-rende{padding:14px;border:1px solid var(--borda);border-radius:14px}
+  #painelCompra .v3-rende h4{margin:0 0 6px}
+  #painelCompra .v3-rende p{margin:0;padding:7px 0;border-bottom:1px solid var(--borda)}
+  #painelCompra .v3-rende small{display:block;margin-top:6px;color:var(--suave)}
+  #painelCompra .v3-ex{display:block;margin:10px 0 0;text-align:center;color:var(--suave)}
+  #painelCompra .v3-fala{width:fit-content;max-width:85%;margin:8px 0 0;padding:9px 12px;border-radius:12px;font-size:.85rem;color:#17202e}
+  #painelCompra .v3-ele{background:#fff}
+  #painelCompra .v3-eu{margin-left:auto;background:#d9fdd3}
+  #painelCompra .c5-conversa{align-self:start}
+  #painelCompra #linkCompra{margin-top:14px}
+  /* computador: três colunas, tudo visível sem rolar */
+  @media (min-width:1100px){
+    #painelCompra{max-width:1090px;padding:0}
+    #painelCompra .c5{padding:16px 20px}
+    #painelCompra .c5-topo{margin-bottom:12px}
+    #painelCompra .c5-corpo{grid-template-columns:1fr 1.05fr 1.1fr;grid-template-areas:"hero lista zap" "rende lista zap";grid-template-rows:auto 1fr;gap:10px 14px}
+    #painelCompra .v3-esq{display:contents}
+    #painelCompra .v3-hero{grid-area:hero;padding:10px 14px}
+    #painelCompra .v3-hero strong{font-size:2.5rem}
+    #painelCompra .v3-barra{margin:6px 0 4px}
+    #painelCompra .v3-rende{grid-area:rende;padding:10px 14px}
+    #painelCompra .v3-rende p{padding:4px 0}
+    #painelCompra .c5-lista{grid-area:lista;gap:8px}
+    #painelCompra .c5-lista button{flex:1;min-height:56px;padding:6px 10px;gap:8px}
+    #painelCompra .c5-lista i{width:34px;height:34px}
+    #painelCompra .c5-lista strong{font-size:1rem}
+    #painelCompra .c5-conversa{grid-area:zap;align-self:stretch;justify-content:flex-start;gap:6px;padding:12px}
+    #painelCompra .c5-quem em{width:32px;height:32px}
+    #painelCompra .c5-balao{padding:8px 10px;font-size:.82rem;line-height:1.35}
+    #painelCompra .v3-ex{margin:0}
+    #painelCompra .v3-fala{margin:0;padding:6px 10px;font-size:.78rem;line-height:1.3}
+    #painelCompra .v3-eu{margin-left:auto}
+    #painelCompra #linkCompra{margin-top:auto;min-height:42px}
+    #painelCompra .c5-mais{margin-top:8px}
+  }
+  /* textos secundários mais fortes e respiro antes do botão */
+  #painelCompra .c5 small{opacity:1;font-weight:500;color:var(--texto)}
+  @supports (color:color-mix(in srgb,red,blue)){#painelCompra .c5 small{color:color-mix(in srgb,var(--texto) 84%,transparent)}}
+  #painelCompra .c5 .c5-conversa small{color:inherit}
+  #painelCompra #linkCompra{margin-top:auto}
+  #painelCompra .c5-conversa p:last-of-type{margin-bottom:18px}
+  #painelCompra .v3-rende{display:flex;flex-direction:column}
+  #painelCompra .v3-rende ol{flex:1;display:flex;flex-direction:column;justify-content:space-around;gap:8px;margin:0;padding:0;list-style:none;counter-reset:passo;font-size:.85rem}
+  #painelCompra .v3-rende li{display:flex;align-items:center;gap:10px;counter-increment:passo}
+  #painelCompra .v3-rende li::before{content:counter(passo);display:grid;place-items:center;flex:none;width:26px;height:26px;border-radius:50%;background:#0b7a55;color:#fff;font-weight:700}
+  /* visual minimalista */
+  #painelCompra .v3-hero{text-align:left;background:none;border:1px solid var(--borda);border-radius:20px}
+  #painelCompra .v3-hero strong{color:var(--texto);font-size:3.6rem;letter-spacing:-2px}
+  #painelCompra .v3-barra{height:7px;background:var(--borda)}
+  #painelCompra .v3-barra i:first-child{background:var(--texto)}
+  #painelCompra .c5-lista{gap:0;border:1px solid var(--borda);border-radius:20px;overflow:hidden}
+  #painelCompra .c5-lista button{border:0;border-radius:0;box-shadow:none;padding-left:18px}
+  #painelCompra .c5-lista button+button{border-top:1px solid var(--borda)}
+  #painelCompra .c5-lista button[aria-pressed="true"]{border-color:var(--borda);box-shadow:inset 5px 0 #0b7a55}
+  #painelCompra .c5-lista i{display:none}
+  #painelCompra .c5-lista button:focus-visible{outline-offset:-3px}
+  #painelCompra .v3-rende{border-radius:20px}
+  #painelCompra .v3-rende li{position:relative}
+  #painelCompra .v3-rende li::before{position:relative;z-index:1;background:var(--cartao);color:#128c4a;border:2px solid #128c4a}
+  #painelCompra .v3-rende li:not(:last-child)::after{content:"";position:absolute;left:12px;top:50%;height:calc(100% + 8px);width:2px;background:#128c4a;opacity:.45}
+  #painelCompra .c5-conversa{background:rgba(127,135,150,.1)}
+  #painelCompra #linkCompra{background:var(--texto);color:var(--cartao);border-radius:14px;box-shadow:none}
 </style>
 </head>
 <body>
@@ -1346,9 +1345,12 @@
     </dialog>
 
     <div class="painel-config" id="painelConfig" hidden>
+      <strong class="aj-t">Ajustes do vídeo</strong>
+      <span class="aj-h">Formato</span>
       <div class="opcoes formatos" id="listaOrientacoes" role="radiogroup" aria-label="Formato do vídeo"></div>
-      <hr class="divisor">
+      <span class="aj-h">Modelo</span>
       <div class="opcoes modelos" id="listaModelos" role="radiogroup" aria-label="Modelo"></div>
+      <span class="aj-h aj-q">Qualidade</span>
       <div class="opcoes qualidades" id="listaQualidades" role="radiogroup" aria-label="Qualidade"></div>
       <div class="duracao" id="blocoDuracao">
         <div class="duracao-topo"><label for="duracao">Duração</label><output id="valorDuracao" for="duracao">6s</output></div>
@@ -1360,7 +1362,7 @@
         <div class="duracao-limites"><span id="limiteMin">3 s</span><span id="limiteMax">10 s</span></div>
       </div>
       <p class="nota-fixa" id="notaFixa" hidden></p>
-      <p class="dica" id="dicaQualidade" aria-live="polite" style="text-align:center;font-weight:700">A geração vai usar <strong id="custoCreditos" style="text-decoration:underline;text-underline-offset:3px"></strong></p>
+      <div class="aj-custo" id="dicaQualidade" aria-live="polite"><div><small>Esta geração usa</small><strong id="custoCreditos"></strong></div><div><small>Saldo depois</small><strong id="ajDepois">—</strong></div></div>
     </div>
 
     <div id="emAndamento" role="status" hidden style="align-items:center;justify-content:space-between;gap:12px;padding:8px 4px 10px">
@@ -1370,13 +1372,13 @@
     <div id="miniaturas" class="miniaturas"></div>
     <div class="barra-prompt">
       <button id="zonaImagens" class="redondo" type="button" aria-label="Adicionar imagens de referência (até 4)" title="Adicionar imagens de referência (até 4)">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"/></svg>
       </button>
       <input type="file" id="arquivoImagens" accept="image/png,image/jpeg,image/webp" multiple hidden>
       <textarea id="prompt" rows="1" maxlength="500" placeholder="O que você quer criar?"></textarea>
       <button id="chipConfig" class="chip" type="button" aria-expanded="false" aria-controls="painelConfig" title="Configurações do vídeo">Vídeo</button>
       <button id="enviar" class="envia" type="button" aria-label="Gerar vídeo" title="Gerar vídeo">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 3.5 22 12 3 20.5l2.5-7L14 12 5.5 10.5z"/></svg>
       </button>
     </div>
     <div class="rodape-app"><strong id="custoAqui"></strong><span>Os vídeos podem conter erros. Confira o resultado antes de usar.</span><span><span id="contagem">0</span>/500</span></div>
@@ -1404,7 +1406,7 @@
     </div>
     <div class="rodape">
       <p class="tempo" hidden>Tempo de espera: <span id="tempo">0:00</span></p>
-      <button id="voltar" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .7-1.5l7-6a2 2 0 0 1 2.6 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Voltar ao início</button>
+      <button id="voltar" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M9 14l-4 -4l4 -4" /><path d="M5 10h11a4 4 0 1 1 0 8h-1" /></svg>Voltar ao início</button>
     </div>
   </section>
 
@@ -1611,7 +1613,7 @@
     const iconeTela = ic(vertical ? '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/>' : '<rect x="2.5" y="7" width="19" height="10" rx="2.5"/>');
     const esc = (t) => String(t).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
     $("chipConfig").innerHTML =
-      '<span class="chip-item">' + esc(m.rotulo) + '</span>' +
+      '<span class="chip-item">' + (m.rotulo.startsWith("Omni") ? '<svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/></svg>' : "") + esc(m.rotulo) + '</span>' +
       '<span class="chip-item">' + iconeVideo + esc(qn) + '</span>' +
       '<span class="chip-item">' + iconeRelogio + d + 's</span>' +
       '<span class="chip-item">' + iconeTela + esc(orientacaoEscolhida) + '</span>';
@@ -2024,9 +2026,9 @@
   })();
   // ===== Meus vídeos =====
   const vazio = document.querySelector(".vazio");
-  vazio.insertAdjacentHTML("beforeend", '<p id="fora" hidden>O gerador está fora do ar. Seu pedido ficará na fila.</p><div class="galeria-titulo"><strong>Meus vídeos</strong><span>Disponíveis por 7 dias</span></div><div id="meus" aria-label="Meus vídeos (guardados por 7 dias)"></div>');
-  $("voltar").insertAdjacentHTML("afterend", '<button id="cancelar" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.25"/><rect x="9" y="9" width="6" height="6" rx="1.2" fill="currentColor" stroke="none"/></svg>Cancelar geração</button>');
-  document.body.insertAdjacentHTML("beforeend", '<dialog id="confirmaCancelar" aria-labelledby="tituloCancelar"><span class="selo-cancelar"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.25"/><rect x="9" y="9" width="6" height="6" rx="1.2" fill="currentColor" stroke="none"/></svg></span><h2 id="tituloCancelar">Cancelar a geração?</h2><p>Seu vídeo ainda está sendo criado.</p><ul><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="3"/><path d="m15.5 10.5 6-3v9l-6-3M3 3l18 18"/></svg><span><strong>Vídeo não entregue</strong><small>A geração é interrompida na hora.</small></span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg><span><strong>Créditos não devolvidos</strong><small>O valor deste pedido continua descontado.</small></span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20zM12 10v4M12 17h.01"/></svg><span><strong>Ação definitiva</strong><small>Depois de cancelar, não é possível desfazer.</small></span></li></ul><p id="erroCancelar" role="alert"></p><div><button type="button" id="naoCancelar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.25"/><path d="m10 8.5 5.5 3.5-5.5 3.5z" fill="currentColor" stroke="none"/></svg>Continuar gerando</button><button type="button" id="simCancelar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.25"/><rect x="9" y="9" width="6" height="6" rx="1.2" fill="currentColor" stroke="none"/></svg>Cancelar geração</button></div></dialog>');
+  vazio.insertAdjacentHTML("beforeend", '<p id="fora" hidden>O gerador está fora do ar. Seu pedido ficará na fila.</p><div class="galeria-titulo"><strong>Meus vídeos</strong></div><div id="meus" aria-label="Meus vídeos (guardados por 7 dias)"></div>');
+  $("voltar").insertAdjacentHTML("afterend", '<button id="cancelar" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" /><path d="M5.7 5.7l12.6 12.6" /></svg>Cancelar vídeo</button>');
+  document.body.insertAdjacentHTML("beforeend", '<dialog id="confirmaCancelar" aria-labelledby="tituloCancelar"><span class="selo-cancelar"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.25"/><rect x="9" y="9" width="6" height="6" rx="1.2" fill="currentColor" stroke="none"/></svg></span><h2 id="tituloCancelar">Cancelar o vídeo?</h2><p>Seu vídeo ainda está sendo criado.</p><ul><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="3"/><path d="m15.5 10.5 6-3v9l-6-3M3 3l18 18"/></svg><span><strong>Vídeo não entregue</strong><small>A geração é interrompida na hora.</small></span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg><span><strong>Créditos não devolvidos</strong><small>O valor deste pedido continua descontado.</small></span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20zM12 10v4M12 17h.01"/></svg><span><strong>Ação definitiva</strong><small>Depois de cancelar, não é possível desfazer.</small></span></li></ul><p id="erroCancelar" role="alert"></p><div><button type="button" id="naoCancelar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.25"/><path d="m10 8.5 5.5 3.5-5.5 3.5z" fill="currentColor" stroke="none"/></svg>Continuar gerando</button><button type="button" id="simCancelar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.25"/><rect x="9" y="9" width="6" height="6" rx="1.2" fill="currentColor" stroke="none"/></svg>Cancelar vídeo</button></div></dialog>');
   $("novo1").insertAdjacentHTML("beforebegin", '<button id="repetir" type="button">Usar este prompt de novo</button>');
   const NOMES = { na_fila: "Na fila", gerando: "Criando...", pronto: "Pronto", erro: "Não deu certo" };
   let antes = {}, meus = [];
@@ -2385,7 +2387,7 @@
   function mostrarRecentes() {
     let area = $("recentes");
     if (!area) {
-      document.querySelector("#formulario .ideias").insertAdjacentHTML("afterend", '<div id="recentes"><strong>Recentes</strong><button type="button" class="seta esq" aria-label="Vídeo anterior"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><button type="button" class="seta dir" aria-label="Próximo vídeo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button><div></div></div>');
+      document.querySelector("#formulario .ideias").insertAdjacentHTML("afterend", '<div id="recentes"><strong>Recentes</strong><button type="button" class="seta esq" aria-label="Vídeo anterior"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6l-6 6 6 6M19 6l-6 6 6 6"/></svg></button><button type="button" class="seta dir" aria-label="Próximo vídeo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6l6 6-6 6M12 6l6 6-6 6"/></svg></button><div></div></div>');
       area = $("recentes");
       const fila = area.lastElementChild, esq = area.querySelector(".esq"), dir = area.querySelector(".dir");
       const setas = () => { esq.disabled = fila.scrollLeft <= 2; dir.disabled = fila.scrollLeft + fila.clientWidth >= fila.scrollWidth - 2; };
@@ -2508,6 +2510,53 @@
     reiniciar(); $("prompt").value = texto; $("prompt").dispatchEvent(new Event("input")); $("prompt").focus();
   }
   $("repetir").onclick = () => usar($("eco").textContent.slice(1, -1));
+  // ===== Botão que simula uma geração (só no localhost; não cria pedido nem gasta créditos) =====
+  if (location.hostname === "localhost") (function () {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = "▶ Simular geração";
+    b.style.cssText = "position:fixed;left:16px;bottom:72px;z-index:2147483646;padding:10px 16px;border:0;border-radius:99px;background:#0b6b5c;color:#fff;font:600 14px sans-serif;cursor:pointer";
+    document.body.append(b);
+    let relogio = null, originais = null;
+    function parar(voltar) {
+      if (!relogio) return;
+      clearInterval(relogio); relogio = null;
+      for (const f in originais.tempos) FASES[f][2] = originais.tempos[f];
+      $("cancelar").onclick = originais.cancelar;
+      delete marcos.teste;
+      faseAtual = null; inicioFase = 0; inicioGeracao = 0; inicioEspera = null;
+      b.textContent = "▶ Simular geração";
+      if (voltar) mostrar("formulario");
+    }
+    b.onclick = () => {
+      if (relogio) return parar(true);
+      if (pedidoId || pedidoEmAndamento()) { alert("Há um vídeo de verdade em andamento."); return; }
+      const menu = document.querySelector('.lateral [data-filtro=""]');
+      if (menu) menu.click();
+      originais = { tempos: {}, cancelar: $("cancelar").onclick };
+      const tempos = { preparando: 6, gerando: 10, baixando: 4 };
+      for (const f in tempos) { originais.tempos[f] = FASES[f][2]; FASES[f][2] = tempos[f]; }
+      delete marcos.teste;
+      inicioEspera = Date.now(); inicioGeracao = 0; avisoFixo = false;
+      mostrarDetalhes({ modelo: modeloEscolhido, duracao: duracaoEscolhida, orientacao: orientacaoEscolhida, qualidade: qualidadeEscolhida });
+      $("previa").classList.toggle("vertical", orientacaoEscolhida === "9:16");
+      $("eco").textContent = "“" + ($("prompt").value.trim() || "Um cachorro correndo na praia ao pôr do sol") + "”";
+      marcarEtapas("gerando", "preparando");
+      mostrar("espera");
+      $("cancelar").hidden = false;
+      $("cancelar").onclick = () => parar(true);
+      b.textContent = "■ Parar simulação";
+      const inicio = Date.now();
+      relogio = setInterval(() => {
+        if ($("espera").hidden) return parar(false);  // saiu da tela por outro caminho
+        const s = (Date.now() - inicio) / 1000;
+        if (s >= 23) return parar(true);
+        if (s >= 20) { marcarEtapas("pronto"); $("barra").firstElementChild.style.width = "100%"; $("pct").textContent = "100%"; $("textoEspera").textContent = "Fim da simulação"; }
+        else marcarEtapas("gerando", s < 6 ? "preparando" : s < 16 ? "gerando" : "baixando");
+      }, 500);
+    };
+  })();
+
   let alvoCancelar = null;
   $("cancelar").onclick = () => {
     alvoCancelar = pedidoId; $("erroCancelar").textContent = "";
@@ -2535,13 +2584,13 @@
   // ===== Menu lateral =====
   $("formulario").insertAdjacentHTML("afterbegin",
     '<nav class="lateral" aria-label="Menu">' +
-    '<button type="button" class="comprar" data-acao="comprar" title="Comprar créditos"><i class="fa-solid fa-coins" aria-hidden="true"></i><span>Comprar créditos</span></button>' +
-    '<button type="button" data-filtro="" class="ativo"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></i><span>Biblioteca</span></button>' +
+    '<button type="button" class="comprar" data-acao="comprar" title="Comprar créditos"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M3 8m0 1a1 1 0 0 1 1 -1h16a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1z" /><path d="M12 8l0 13" /><path d="M19 12v7a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-7" /><path d="M7.5 8a2.5 2.5 0 0 1 0 -5a4.8 8 0 0 1 4.5 5a4.8 8 0 0 1 4.5 -5a2.5 2.5 0 0 1 0 5" /></svg><span>Comprar créditos</span></button>' +
+    '<button type="button" data-filtro="" class="ativo"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2" /></svg></i><span>Biblioteca</span></button>' +
     '<button type="button" data-filtro="andamento" hidden><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.2-8.56"/></svg></i><span>Gerando</span></button>' +
-    '<button type="button" data-filtro="pronto"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16.5 9.5"/></svg></i><span>Prontos</span></button>' +
-    '<button type="button" data-filtro="erro"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></i><span>Não deram certo</span></button>' +
-    '<button type="button" data-filtro="lixeira"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></i><span>Lixeira</span></button>' +
-    '<button type="button" data-filtro="suporte"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><path d="M4 14h3v5H6a2 2 0 0 1-2-2zM20 14h-3v5h1a2 2 0 0 0 2-2zM17 19c0 1.5-2 2-5 2"/></svg></i><span>Suporte</span></button>' +
+    '<button type="button" data-filtro="pronto"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><polygon points="10 8 16 12 10 16 10 8" /></svg></i><span>Prontos</span></button>' +
+    '<button type="button" data-filtro="erro"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.66 6H14a2 2 0 0 1 2 2v2.5l5.248-3.062A.5.5 0 0 1 22 7.87v8.196" /><path d="M16 16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h2" /><path d="m2 2 20 20" /></svg></i><span>Não deram certo</span></button>' +
+    '<button type="button" data-filtro="lixeira"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18" /><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" /><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" /><line x1="10" x2="10" y1="11" y2="17" /><line x1="14" x2="14" y1="11" y2="17" /></svg></i><span>Lixeira</span></button>' +
+    '<button type="button" data-filtro="suporte"><i><em class="fa-solid fa-headset" style="font-style:normal;font-size:17px" aria-hidden="true"></em></i><span>Suporte</span></button>' +
     '<button type="button" class="recolher" data-acao="recolher" title="Abrir ou fechar o menu"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18M16 9l-3 3 3 3"/></svg></i><span>Fechar</span></button></nav>');
   document.querySelector(".lateral").addEventListener("click", (e) => {
     const b = e.target.closest("button");
@@ -2555,7 +2604,7 @@
   // Coloque aqui o WhatsApp do suporte, só números, com 55 e DDD. Ex.: "5511999999999"
   const SUPORTE_WHATSAPP = "5579996633369";
   const SUPORTE_HORARIO = "";  // Ex.: "Segunda a sábado, das 9h às 18h"
-  $("formulario").insertAdjacentHTML("beforeend", '<section id="painelSuporte"><div class="colunas"><aside><div class="info"><i class="fa-brands fa-whatsapp zap" aria-hidden="true"></i><h3>Precisa de ajuda?</h3><p id="textoSuporte"></p><ol><li>Escolha o assunto</li><li>Escreva sua mensagem, se quiser</li><li>Envie a mensagem pelo WhatsApp</li></ol></div><div class="envio"><h4>Sobre o que você precisa falar?</h4><div class="assuntos" role="group" aria-label="Assunto"><button type="button" aria-pressed="false"><i class="fa-solid fa-film" aria-hidden="true"></i>Problema no vídeo</button><button type="button" aria-pressed="false"><i class="fa-solid fa-user-lock" aria-hidden="true"></i>Acesso à conta</button><button type="button" aria-pressed="false"><i class="fa-solid fa-comment-dots" aria-hidden="true"></i>Outro assunto</button></div><label for="problema">Sua mensagem <span>Opcional</span></label><div class="caixa-msg"><textarea id="problema" rows="5" maxlength="500" placeholder="Ex.: preciso de ajuda com minha conta"></textarea><div class="rodape-msg"><span><i class="fa-solid fa-pen" aria-hidden="true"></i>Descreva com suas palavras</span><output id="contaMsg" for="problema">0/500</output></div></div><a id="linkSuporte" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Falar no WhatsApp</a></div></aside></div></section>');
+  $("formulario").insertAdjacentHTML("beforeend", '<section id="painelSuporte"><div class="colunas"><aside><div class="info"><i class="fa-brands fa-whatsapp zap" aria-hidden="true"></i><h3>Precisa de ajuda?</h3><p id="textoSuporte"></p><ol><li>Escolha o assunto</li><li>Escreva sua mensagem, se quiser</li><li>Envie a mensagem pelo WhatsApp</li></ol></div><div class="envio"><h4>Sobre o que você precisa falar?</h4><div class="assuntos" role="group" aria-label="Assunto"><button type="button" aria-pressed="false"><i class="fa-solid fa-video" aria-hidden="true"></i>Problema no vídeo</button><button type="button" aria-pressed="false"><i class="fa-solid fa-wallet" aria-hidden="true"></i>Créditos e pagamento</button><button type="button" aria-pressed="false"><i class="fa-solid fa-user-shield" aria-hidden="true"></i>Acesso à conta</button><button type="button" aria-pressed="false"><i class="fa-solid fa-headset" aria-hidden="true"></i>Outro assunto</button></div><label for="problema">Sua mensagem <span>Opcional</span></label><div class="caixa-msg"><textarea id="problema" rows="5" maxlength="500" placeholder="Ex.: preciso de ajuda com minha conta"></textarea><div class="rodape-msg"><span><i class="fa-solid fa-pen" aria-hidden="true"></i>Descreva com suas palavras</span><output id="contaMsg" for="problema">0/500</output></div></div><a id="linkSuporte" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Falar no WhatsApp</a></div></aside></div></section>');
   document.addEventListener("click", (e) => { if (e.target.id === "linkSuporte") abrirSuporte(); }, true);
   const contarMsg = () => { $("contaMsg").textContent = $("problema").value.length + "/500"; };
   $("problema").addEventListener("input", contarMsg);
@@ -2589,12 +2638,13 @@
   // ===== Tela própria de compra de créditos =====
   const PRECO_POR_CREDITO = 0.05;  // 100 créditos = R$ 5,00
   const precoPacote = (q) => (q * PRECO_POR_CREDITO).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-  $("formulario").insertAdjacentHTML("beforeend", '<section id="painelCompra" aria-labelledby="tituloCompra"><div class="cartao-compra">' +
-    '<header><div><h2 id="tituloCompra">Recarregue seu saldo em dois passos</h2></div><span class="saldo-atual">Saldo atual<b id="saldoCompra">0</b></span></header>' +
-    '<h3 class="passo"><span>1</span>Escolha um pacote</h3><div class="pacotes" role="group" aria-label="Pacotes de créditos">' +
-    [100, 250, 500, 1000].map((q) => '<button type="button" data-qtd="' + q + '"><i class="fa-solid fa-coins" aria-hidden="true"></i><b>' + q.toLocaleString("pt-BR") + '</b><small>créditos</small><span class="preco">' + precoPacote(q) + '</span><em>' + { 100: "Para começar", 250: "Uso frequente", 500: "Para produzir mais", 1000: "Para uso intenso" }[q] + '</em></button>').join("") +
-    '</div><input id="qtdCreditos" type="hidden" value="250"><div class="outra"><div>Precisa de mais créditos?<small>Fale com a gente sobre quantidades maiores.</small></div><a id="linkMais" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i>Quero mais créditos</a></div>' +
-    '<h3 class="passo"><span>2</span>Confira e finalize</h3><footer><div aria-live="polite"><span>Seu pedido</span><strong id="resumoQtd"></strong><small id="resumoSaldo"></small></div><a id="linkCompra" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i>Comprar pelo WhatsApp</a></footer><p class="aviso-compra">O botão abre o WhatsApp com seu pedido já escrito. É só enviar.</p>' +
+  $("formulario").insertAdjacentHTML("beforeend", '<section id="painelCompra" aria-labelledby="tituloCompra"><div class="c5">' +
+    '<div class="c5-topo"><div><h2 id="tituloCompra">Comprar créditos</h2><small>Escolha um pacote e envie o pedido</small></div><span>Saldo atual <b id="saldoCompra">0</b></span></div>' +
+    '<div class="c5-corpo"><div class="v3-esq"><div class="v3-hero" aria-live="polite"><small>Depois da recarga você terá</small><strong id="v3Total">—</strong><small>créditos</small><div class="v3-barra"><i id="v3Atual"></i><i></i></div><div class="v3-linha"><span id="v3Antes"></span><span id="v3Novos"></span></div></div><div class="c5-lista" role="group" aria-label="Pacotes de créditos">' +
+    [100, 250, 500, 1000].map((q) => '<button type="button" data-qtd="' + q + '"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 12m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" /><path d="M3 6m0 2a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2z" /><path d="M18 12l.01 0" /><path d="M6 12l.01 0" /></svg></i><span><b>' + q.toLocaleString("pt-BR") + ' créditos</b><small>' + { 100: "Para começar", 250: "Uso frequente", 500: "Para produzir mais", 1000: "Para uso intenso" }[q] + '</small></span><strong>' + precoPacote(q) + '</strong><u aria-hidden="true">✓</u></button>').join("") +
+    '</div><div class="v3-rende"><h4>Como funciona</h4><ol><li>Escolha um pacote</li><li>Envie o pedido no WhatsApp</li><li>Faça o pagamento e envie o comprovante</li><li>Os créditos entram no seu saldo</li></ol></div></div><div class="c5-conversa"><div class="c5-quem"><em><i class="fa-brands fa-whatsapp" aria-hidden="true"></i></em><span><b>Atendimento</b><small>Sua mensagem no WhatsApp</small></span></div><p class="c5-balao" aria-live="polite">Olá! Quero comprar <b id="resumoQtd"></b>.<span id="msgConta"></span><span id="v3Msg"></span></p><small class="v3-ex">Exemplo de como continua</small><p class="v3-fala v3-ele">Olá! Pedido recebido. Vou te enviar os dados para pagamento.</p><p class="v3-fala v3-eu">Combinado, já envio o comprovante.</p><p class="v3-fala v3-ele">Assim que o pagamento for confirmado, seu saldo passa para <b id="resumoSaldo"></b>.</p><a id="linkCompra" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i>Enviar no WhatsApp</a></div></div>' +
+    '<p class="c5-mais">Precisa de mais? <a id="linkMais" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i>Comprar mais de 1.000 créditos</a></p>' +
+    '<div hidden><b id="destQtd"></b><b id="destPreco"></b><b id="contaAtual"></b><b id="contaCompra"></b><b id="contaDepois"></b></div><input id="qtdCreditos" type="hidden" value="250">' +
     '</div></section>');
   const quantidade = () => Math.min(100000, Math.max(10, Math.round(Number($("qtdCreditos").value) || 10)));
   function atualizarCompra() {
@@ -2602,12 +2652,26 @@
     for (const b of document.querySelectorAll("#painelCompra [data-qtd]")) b.setAttribute("aria-pressed", String(Number(b.dataset.qtd) === q));
     const saldo = $("saldoCreditos").textContent;
     $("saldoCompra").textContent = saldo;
+    const temSaldo = /\d/.test(saldo), n = Number(saldo.replace(/\D/g, ""));
+    $("destQtd").textContent = q.toLocaleString("pt-BR");
+    $("destPreco").textContent = precoPacote(q);
+    $("contaAtual").textContent = saldo;
+    $("contaCompra").textContent = "+ " + q.toLocaleString("pt-BR");
+    $("contaDepois").textContent = temSaldo ? (n + q).toLocaleString("pt-BR") : "—";
     const atual = Number(saldo.replace(/\D/g, ""));
-    $("resumoSaldo").textContent = /\d/.test(saldo) ? "Seu saldo ficará em " + (atual + q).toLocaleString("pt-BR") + " créditos" : "";
+    const fmt = (v) => v.toLocaleString("pt-BR"), total = atual + q;
+    $("resumoSaldo").textContent = temSaldo ? fmt(total) + " créditos" : "—";
+    $("v3Total").textContent = temSaldo ? fmt(total) : "—";
+    $("v3Atual").style.width = (temSaldo ? atual / total * 100 : 0) + "%";
+    $("v3Antes").textContent = temSaldo ? fmt(atual) + " atuais" : "";
+    $("v3Novos").textContent = "+" + fmt(q) + " novos";
+    const esperado = temSaldo ? " Saldo atual: " + fmt(atual) + ". Saldo esperado: " + fmt(total) + "." : "";
+    $("v3Msg").textContent = esperado;
     $("resumoQtd").textContent = q.toLocaleString("pt-BR") + " créditos por " + precoPacote(q);
     const conta = usuario && usuario.email ? " Minha conta: " + usuario.email : "";
+    $("msgConta").textContent = conta;
     $("linkMais").href = "https://wa.me/" + SUPORTE_WHATSAPP + "?text=" + encodeURIComponent("Olá! Quero comprar mais de 1.000 créditos." + conta);
-    $("linkCompra").href = "https://wa.me/" + SUPORTE_WHATSAPP + "?text=" + encodeURIComponent("Olá! Quero comprar " + q + " créditos por " + precoPacote(q) + "." + conta);
+    $("linkCompra").href = "https://wa.me/" + SUPORTE_WHATSAPP + "?text=" + encodeURIComponent("Olá! Quero comprar " + q + " créditos por " + precoPacote(q) + "." + conta + esperado);
   }
   function abrirCompra() {
     $("formulario").classList.remove("em-suporte");
@@ -2865,6 +2929,29 @@
 <style>
   #espera .previa { height: clamp(170px, 30vh, 250px); background: #0d0b24; border: 1px solid rgba(160,150,255,.22); box-shadow: 0 22px 50px -22px rgba(80,70,210,.7); }
   #espera .previa::before { display: none; }
+  /* moldura de filme no quadro de geração (computador e celular) */
+  @media all{
+    #espera .previa::before, #espera .previa::after { content:""; display:block; position:absolute; inset:0 0 auto; z-index:3; height:6px; border-block:5px solid #0c0a18; background:repeating-linear-gradient(90deg,rgba(255,255,255,.65) 0 9px,#0c0a18 9px 20px); animation:none; pointer-events:none; }
+    #espera .previa::after { inset:auto 0 0; }
+    #espera .previa .barra { bottom:16px; z-index:3; }
+  }
+  /* detalhes do pedido em etiquetas (computador e celular) */
+  @media all{
+    #espera #detalhes { display:flex; flex-wrap:wrap; gap:8px; }
+    #espera #detalhes > span { display:inline-flex; align-items:center; gap:5px; margin:0; padding:3px 10px; border:1px solid var(--borda); border-radius:99px; background:var(--cartao); }
+    #espera #detalhes > span::after { content:none; }
+    #espera #detalhes svg { color:var(--destaque); }
+    /* ícones cheios, iguais à versão 2 */
+    #espera #detalhes svg { display:none; }
+    #espera #detalhes > span::before { font-family:"Font Awesome 6 Free"; font-weight:900; color:var(--destaque); }
+    #espera #detalhes > span:nth-child(1)::before { content:"\e131"; }
+    #espera #detalhes > span:nth-child(2)::before { content:"\f2f2"; }
+    #espera #detalhes > span:nth-child(3)::before { content:"\f390"; }
+    #espera #detalhes > span:nth-child(4)::before { content:"\f03d"; }
+    #espera .pedido::before { content:"\e131"; font-family:"Font Awesome 6 Free"; font-weight:900; font-size:28px; line-height:30px; text-align:center; color:var(--suave); background:none !important; -webkit-mask:none !important; mask:none !important; }
+  }
+  /* nome do vídeo em caixa (computador e celular) */
+  #espera .pedido .prompt-eco { min-width:0; padding:8px 12px; border:1px solid var(--borda); border-radius:9px; background:var(--cartao); font-weight:700; overflow-wrap:anywhere; }
   #luzes { position: absolute; inset: 0; width: 100%; height: 100%; }
   #anel { position: absolute; top: 50%; left: 50%; width: 112px; height: 112px; translate: -50% -58%; rotate: -90deg; }
   #anel circle { fill: rgba(13,11,36,.55); stroke: rgba(255,255,255,.12); stroke-width: 4; }
@@ -3218,6 +3305,157 @@
     .topo .perfil{order:4}
     .topo .perfil img{width:30px;height:30px}
   }
+</style>
+<style>
+  /* ===== Botões do acompanhamento: arredondados ===== */
+  #espera .rodape #voltar, #espera .rodape #cancelar { border: 0; border-radius: 999px; min-height: 46px; font-weight: 700; }
+  #espera .rodape #cancelar, :root:not([data-tema="claro"]) #espera .rodape #cancelar { background: #ff6b6b; color: #fff; }
+  #espera .rodape #cancelar:hover, :root:not([data-tema="claro"]) #espera .rodape #cancelar:hover { background: #ff5757; }
+</style>
+<style>
+  /* ===== Menu lateral: ícones coloridos ===== */
+  .lateral button[data-filtro] { min-height: 52px; padding: 0 8px; }
+  .lateral button[data-filtro] > i { flex: none; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; color: #fff; background: #4a5fe0; }
+  .lateral button[data-filtro="pronto"] > i { background: #128c4a; }
+  .lateral button[data-filtro="erro"] > i { background: #d9363e; }
+  .lateral button[data-filtro="lixeira"] > i { background: #6b7280; }
+  .lateral button[data-filtro="suporte"] > i { background: #8b45d9; }
+  .lateral button[data-filtro="andamento"] > i { background: #d97706; }
+  .recolhido .lateral button[data-filtro] { justify-content: center; padding: 0; }
+</style>
+<style>
+  /* ===== Comprar créditos: pílula esmeralda ===== */
+  .lateral button.comprar { border-radius: 99px; background: #0b6b5c; color: #fff; box-shadow: 0 8px 18px rgba(11,107,92,.35); }
+  .lateral button.comprar svg { flex: none; }
+</style>
+<style>
+  /* ===== Comprar créditos: prévia da conversa ===== */
+  .c5 { padding: 26px 28px; border: 1px solid var(--borda); border-radius: 24px; background: var(--cartao); box-shadow: var(--sombra); }
+  .c5-topo { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 20px; }
+  .c5-topo h2 { margin: 0; font-size: 1.4rem; }
+  .c5-topo b { margin-left: 6px; font-size: 1.35rem; color: #128c4a; }
+  .c5-corpo { display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 20px; }
+  .c5-lista { display: flex; flex-direction: column; gap: 10px; }
+  .c5-lista button { display: flex; align-items: center; gap: 12px; min-height: 62px; padding: 8px 16px; border: 2px solid var(--borda); border-radius: 14px; background: none; color: var(--texto); font: inherit; text-align: left; cursor: pointer; }
+  .c5-lista button[aria-pressed="true"] { border-color: #128c4a; background: rgba(18,140,74,.08); }
+  .c5-lista i { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 50%; background: rgba(18,140,74,.12); color: #128c4a; }
+  .c5-lista svg { width: 22px; height: 22px; }
+  .c5-lista b { flex: 1; }
+  .c5-lista strong { font-size: 1.15rem; color: #128c4a; }
+  .c5-conversa { display: flex; flex-direction: column; justify-content: space-between; gap: 12px; padding: 18px; border-radius: 20px; background: #efe7dd; color: #2b2620; }
+  .c5-balao { margin: 0; padding: 14px; border-radius: 16px 16px 4px 16px; background: #d9fdd3; line-height: 1.5; overflow-wrap: anywhere; }
+  #linkCompra { display: flex; justify-content: center; align-items: center; gap: 9px; min-height: 50px; border-radius: 99px; background: #25d366; color: #06351a; font-weight: 700; text-decoration: none; }
+  .c5-mais { margin: 18px 0 0; text-align: center; font-size: .9rem; }
+  #linkMais { display: inline-flex; align-items: center; gap: 6px; margin-left: 8px; color: #128c4a; font-weight: 700; text-decoration: none; }
+  .c5 button:focus-visible, .c5 a:focus-visible { outline: 2px solid #128c4a; outline-offset: 2px; }
+  :root:not([data-tema="claro"]) .c5-conversa { background: #16241d; color: #e9f5ee; }
+  :root:not([data-tema="claro"]) .c5-balao { background: #005c4b; color: #fff; }
+  @media (max-width: 700px) { .c5 { padding: 18px 14px; } .c5-corpo { grid-template-columns: minmax(0, 1fr); } #linkMais { display: flex; justify-content: center; margin: 8px 0 0; } }
+</style>
+<style>
+  /* ===== Comprar créditos: esmeralda ===== */
+  .c5 small { display: block; font-size: .78rem; opacity: .7; }
+  .c5-topo > span { padding: 8px 18px; border-radius: 99px; background: rgba(11,122,85,.11); font-size: .9rem; }
+  .c5-topo b, .c5-lista strong, #linkMais { color: #0b7a55; }
+  .c5-lista button { min-height: 68px; border-width: 1.5px; border-radius: 18px; }
+  .c5-lista button > span { flex: 1; }
+  .c5-lista i { width: 42px; height: 42px; border-radius: 14px; background: rgba(11,122,85,.11); color: #0b7a55; }
+  .c5-lista u { display: grid; place-items: center; width: 20px; height: 20px; flex: none; border: 2px solid var(--borda); border-radius: 50%; color: transparent; font-size: .8rem; font-weight: 900; text-decoration: none; }
+  .c5-lista button[aria-pressed="true"] { border: 2px solid #0b7a55; background: rgba(11,122,85,.1); box-shadow: 0 8px 22px rgba(11,122,85,.2); }
+  .c5-lista button[aria-pressed="true"] i, .c5-lista button[aria-pressed="true"] u { border-color: #0b7a55; background: #0b7a55; color: #fff; }
+  .c5-conversa { background: linear-gradient(170deg, #e3f5ee, #f6efe4); }
+  .c5-quem { display: flex; align-items: center; gap: 10px; }
+  .c5-quem em { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 50%; background: #25d366; color: #fff; font-style: normal; font-size: 1.3rem; }
+  .c5-balao { box-shadow: 0 2px 6px rgba(0,0,0,.1); }
+  #resumoSaldo { text-align: center; }
+  #linkCompra { box-shadow: 0 10px 20px rgba(37,211,102,.35); }
+  :root:not([data-tema="claro"]) .c5-conversa { background: #16241d; }
+  :root:not([data-tema="claro"]) .c5-topo b, :root:not([data-tema="claro"]) .c5-lista strong, :root:not([data-tema="claro"]) #linkMais { color: #34d399; }
+</style>
+<style>
+  /* Ajustes do vídeo: degradê do site */
+  #painelConfig:not([hidden]){padding:14px;gap:8px}
+  #painelConfig .aj-t{font-size:1rem}
+  #painelConfig .aj-h{font-size:.75rem;color:var(--suave)}
+  #painelConfig .opcoes[hidden]{display:none}
+  #painelConfig .aj-q:has(+ .opcoes[hidden]){display:none}
+  #painelConfig .opcoes .opcao .cara{position:relative;border:0;border-radius:14px;box-shadow:inset 0 0 0 1.5px var(--borda)}
+  #painelConfig .opcoes .opcao input:checked + .cara{background:var(--destaque-fundo);box-shadow:inset 0 0 0 2px var(--destaque),0 8px 18px rgba(76,95,224,.2)}
+  #painelConfig .opcoes .opcao input:focus-visible + .cara{outline:2px solid var(--destaque);outline-offset:2px}
+  #painelConfig .opcoes{padding:2px 4px 2px 0}
+  #painelConfig .aj-custo{display:flex;justify-content:space-between;gap:12px;padding:10px 14px;border-radius:14px;background:var(--destaque-fundo)}
+  #painelConfig .aj-custo div+div{text-align:right}
+  #painelConfig .aj-custo small{display:block;font-size:.72rem;color:var(--suave)}
+  #painelConfig .aj-custo strong{font-size:1.15rem;color:var(--destaque)}
+  #painelConfig .opcoes .opcao input:checked + .cara{background:linear-gradient(135deg,#4c5fe0,#9a4fe0);color:#fff;box-shadow:0 8px 18px rgba(106,79,224,.28)}
+  #painelConfig .opcoes .opcao input:checked + .cara *{color:#fff}
+  #painelConfig .aj-custo{background:linear-gradient(135deg,#4c5fe0,#9a4fe0);border-radius:16px}
+  #painelConfig .aj-custo small,#painelConfig .aj-custo strong{color:#fff}
+</style>
+<script>
+  (function () {
+    const el = (id) => document.getElementById(id);
+    function depois() {
+      const saldo = Number(el("saldoCreditos").textContent.replace(/\D/g, ""));
+      const custo = parseInt(el("custoCreditos").textContent.replace(/\./g, ""), 10);
+      el("ajDepois").textContent = isNaN(custo) ? "—" : saldo < custo ? "Saldo insuficiente" : (saldo - custo).toLocaleString("pt-BR");
+    }
+    for (const id of ["saldoCreditos", "custoCreditos"]) new MutationObserver(depois).observe(el(id), { childList: true, characterData: true, subtree: true });
+    depois();
+  })();
+</script>
+<style>
+  /* Tela inicial: linhas finas */
+  #formulario .vazio:not(.tem-videos) .ideias .ideia{background:none;border:0;border-radius:0;box-shadow:none}
+  #formulario .vazio:not(.tem-videos) .ideias .ideia:hover{background:var(--destaque-fundo)}
+  #formulario .vazio:not(.tem-videos) #recentes>div>button{border:0;border-radius:0;border-bottom:2px solid var(--destaque);box-shadow:none}
+  #formulario .barra-prompt,#formulario .barra-prompt:focus-within{border:0;border-bottom:3px solid var(--destaque);border-radius:0;background:var(--cartao);box-shadow:none}
+  #formulario .barra-prompt:focus-within{box-shadow:0 8px 20px rgba(91,95,214,.2)}
+  @media (min-width:901px){
+    #formulario .vazio:not(.tem-videos){display:grid;grid-template-columns:auto auto;justify-content:center;align-content:center;column-gap:18px;text-align:left}
+    #formulario .vazio:not(.tem-videos)>*{grid-column:1/-1;min-width:0}
+    #formulario .vazio:not(.tem-videos)>.vazio-icone{grid-column:1;grid-row:1/3;align-self:center;margin:0}
+    #formulario .vazio:not(.tem-videos)>h1{grid-column:2;grid-row:1;margin:0 0 4px}
+    #formulario .vazio:not(.tem-videos)>.sub{grid-column:2;grid-row:2;margin:0 0 18px}
+    #formulario .vazio:not(.tem-videos)>.sub>span{display:block}
+    #formulario .vazio:not(.tem-videos)>.ideias{justify-content:center;gap:0;padding:4px 0;border-block:1px solid var(--borda)}
+  }
+</style>
+<style>
+  /* Seletor de ajustes: etiquetas separadas */
+  @media (min-width:901px){
+    #formulario .barra-prompt #chipConfig{display:flex;align-items:center;gap:7px;padding:0;border:0;background:none;box-shadow:none;flex:none;width:auto;max-width:none;height:auto;overflow:visible}
+    #formulario .barra-prompt #chipConfig .chip-item{display:inline-flex;align-items:center;gap:6px;margin:0;padding:8px 11px;border:1.5px solid var(--borda);border-radius:11px}
+    #formulario .barra-prompt #chipConfig .chip-item svg{color:var(--destaque)}
+    #formulario .barra-prompt #chipConfig:hover .chip-item{border-color:var(--destaque)}
+  }
+</style>
+<style id="caixa-pilula">
+#formulario .barra-prompt,#formulario .barra-prompt:focus-within{border:1px solid var(--borda);border-radius:40px;background:var(--cartao);box-shadow:0 10px 30px rgba(30,40,80,.08)}
+#formulario .barra-prompt:focus-within{border-color:var(--destaque)}
+#formulario .barra-prompt #zonaImagens{border-radius:50%;background:var(--destaque-fundo);color:var(--destaque)}
+#formulario .barra-prompt #enviar{border-radius:50%;margin-left:14px}
+#recentes>.seta{color:#8a4fe0;border:0;background:var(--cartao);box-shadow:0 6px 16px rgba(30,40,80,.15)}
+#recentes>.seta:hover:not(:disabled){background:#8a4fe0;color:#fff;box-shadow:0 10px 22px rgba(138,79,224,.32)}
+#recentes>.seta:focus-visible{outline:2px solid #8a4fe0}
+@media (min-width:701px){
+header.topo .conta{display:flex;align-items:center;gap:8px;padding:0;border:0;background:none;box-shadow:none}
+header.topo .conta .saldo,header.topo .conta .tema,header.topo .conta .sair{height:50px;min-width:48px;margin:0;border:0;border-radius:14px;background:var(--destaque-fundo);color:var(--destaque);box-shadow:none}
+header.topo .conta .saldo{display:flex;align-items:center;gap:10px;padding:0 16px}
+header.topo .conta .saldo .moeda,header.topo .conta .saldo strong,header.topo .conta .saldo-texto>span:last-child{color:var(--destaque)}
+header.topo .conta .saldo-rotulo{color:var(--suave)}
+header.topo .conta .tema,header.topo .conta .sair{display:flex;align-items:center;justify-content:center;width:48px;padding:0}
+header.topo .conta .sair span{display:none}
+header.topo .conta .sair svg{margin:0}
+header.topo .conta .tema{display:grid;place-items:center}
+header.topo .conta .perfil{width:48px;height:48px;margin:0;padding:0;border:0;border-radius:50%;background:linear-gradient(135deg,#4a5fe0,#8a4fe0);color:#fff;overflow:hidden}
+header.topo .conta::before,header.topo .conta::after,header.topo .conta>*::before,header.topo .conta>*::after{display:none}
+}
+@media (min-width:701px){
+header.topo .conta .saldo{order:-2;padding-right:54px}
+header.topo .conta #maisCreditos{order:-1;display:grid;place-items:center;flex:none;width:32px;height:32px;margin:0 10px 0 -50px;padding:0 0 3px;box-sizing:border-box;border:2px solid var(--destaque);border-radius:50%;background:transparent;color:var(--destaque);font:400 1.45rem/1 system-ui;cursor:pointer;z-index:1}
+header.topo .conta #maisCreditos:hover{background:var(--destaque);color:#fff}
+}
 </style>
 </body>
 </html>
